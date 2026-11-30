@@ -73,3 +73,34 @@ Registro das conversas de planejamento, para continuar o projeto em qualquer com
   - A coluna Status da planilha (Verificado / A verificar / Inativo = fora de linha) continua igual. O `stareg` só diz se aquele registro é o atual.
   - O app baixa só os registros `A`. `itens_projeto` guarda `produto_id` (registro exato) + `produto_codigo`. O "mais escolhidos" soma pelo código.
   - Falta para a etapa 3: o app saber o id do registro de cada produto do orçamento.
+
+## 29/11/2026 — Login e orçamentos na nuvem (item 4 dos próximos passos)
+
+- **Como o eletricista entra (dono):** por enquanto, **e-mail e senha**. Depois: código enviado por e-mail (sem senha).
+- **Login obrigatório (dono):** sem conta, só abre a tela "Entrar". Tem "Criar conta nova" e "Esqueci a senha" (o link do e-mail abre o site, onde ele cria a senha nova). Botão "Mostrar" na senha, para quem digita devagar.
+- **"Meus orçamentos" (dono):** lista com nº, nome do cliente, data e valor. Tocou, abre o PDF.
+- **Itens 1, 2 e 3 dos próximos passos ficam para depois (dono):** o professor de automação residencial vai avaliar as planilhas antes.
+- **Quando o orçamento vai para a nuvem (Claude):** ao chegar na tela "Proposta pronta" (e de novo se ele voltar e mudar algo). Ao tocar em "Salvar PDF" ou "WhatsApp", o status vira `enviado` (nunca volta para `rascunho`). O levantamento em andamento continua só no aparelho, salvo a cada toque.
+- **Sem internet (Claude):** o orçamento entra numa fila guardada no aparelho e sobe sozinho na próxima vez (ao abrir o app, ao abrir "Meus orçamentos" ou no próximo orçamento). Na lista ele aparece como "Nº a definir · aguardando internet".
+- **O PDF da lista é a cópia exata (Claude):** o banco guarda o HTML da proposta (`projetos.pdf_html`). Assim o PDF aberto depois sai igual ao que o cliente recebeu, mesmo que o catálogo ou os valores mudem.
+- **Número do orçamento:** como decidido em 26/11, sequência por eletricista dada pelo banco. Aparece no título da proposta, no PDF ("Orçamento nº 3") e na lista.
+- **Perfil na nuvem (Claude):** nome, telefone e valores de mão de obra sobem junto com o orçamento e descem ao entrar (vale o último salvo, de qualquer aparelho). No banco os valores ficam pelo código do serviço (S01...); no app, pelo nome.
+- **Um aparelho, vários eletricistas:** os dados do aparelho ficam marcados com o dono. Outro eletricista que entrar no mesmo aparelho começa do zero. "Sair" sai só daquele aparelho.
+- **Sessão guardada no aparelho (Claude):** com o AsyncStorage (no navegador, localStorage). O guia da Expo usa expo-sqlite; o AsyncStorage já estava no projeto e funciona igual no celular, no navegador e no Expo Go.
+- **Versão do produto no orçamento:** o catálogo baixado do banco agora traz `registro` (o id do registro) em cada produto, e o orçamento grava em `itens_projeto` o registro exato. Com o catálogo que vem dentro do app (sem internet), o banco usa o registro atual do produto.
+- **Banco:** migração `20261129000000_orcamentos_na_nuvem.sql` — colunas `projetos.numero` e `projetos.pdf_html`, funções `salvar_orcamento` e `salvar_perfil` (rodam com a permissão de quem está logado, então o RLS continua valendo).
+- **Pendente no painel do Supabase (dono):** Authentication → URL Configuration: pôr o endereço da Vercel em "Site URL" e em "Redirect URLs" (e o do GitHub Pages também), senão o link de confirmar conta / trocar senha volta para `localhost`. O envio de e-mail do plano grátis tem limite baixo por hora.
+- **Confirmação de e-mail desligada por enquanto (dono, 29/11/2026):** "Confirm email" desligado no painel; o eletricista cria a conta e já entra. Ligar no futuro, junto com SMTP próprio e Site URL configurada (tarefa anotada no CLAUDE.md). O "Esqueci a senha" continua mandando e-mail, então a Site URL é necessária mesmo assim.
+
+## 29/11/2026 — Administrador e cadastro de eletricistas
+
+- **Só o administrador cria contas (dono):** saiu o botão "Criar conta nova" da tela de entrar ("Ainda não tem conta? Peça ao administrador"). No painel do Supabase, desligar o cadastro aberto: Authentication → Sign In / Providers → "Allow new users to sign up" desligado. Com isso, a dúvida do "Confirm email" deixa de existir para o cadastro (conta criada pelo administrador já nasce confirmada).
+- **Conta do administrador (dono):** login pelo e-mail de verdade do dono (o Supabase só aceita e-mail; "gabriel" sozinho não serve e sem e-mail não há recuperação de senha). Senha provisória dada na criação; o app obriga a trocar no primeiro acesso, e o dono não conta a senha nova para ninguém.
+- **Senha do eletricista (dono):** o administrador digita (ou gera) uma senha provisória, o app monta a mensagem e manda pelo WhatsApp. No primeiro acesso, o eletricista cria a senha dele. Esqueceu a senha: o administrador dá uma senha provisória nova (sem depender de e-mail).
+- **Como funciona (Claude):**
+  - `perfis.papel` ('eletricista' ou 'admin') e `perfis.trocar_senha`. Um gatilho no banco impede alguém de se promover a administrador pelo app; o eletricista só consegue DESMARCAR "trocar senha".
+  - O eletricista não apaga mais o próprio perfil (a regra "dono" do perfil virou ler / gravar / alterar).
+  - Criar conta precisa da chave secreta, que não pode ir no app. Por isso existe a Edge Function `admin-eletricistas` (`supabase/functions/`), que confere se quem chamou é administrador e só então cria a conta ou troca a senha. `verify_jwt` desligado e conferência no código, como pede a documentação das chaves novas do Supabase.
+  - Tela "Administração" (`src/app/admin.tsx`): só aparece para o administrador. Cadastrar (nome, WhatsApp, e-mail, senha provisória), lista com e-mail, telefone, nº de orçamentos, último acesso e selo "ainda com senha provisória", e "Dar senha provisória nova".
+- **Migração:** `20261129010000_administrador.sql`.
+

@@ -1,11 +1,13 @@
 // Estado do app: o projeto em andamento e o perfil do eletricista.
-// Sem banco de dados por enquanto: tudo fica salvo só neste aparelho (AsyncStorage,
-// que no navegador usa o localStorage). Login e nuvem ficam para a versão 2.
+// O projeto em andamento fica salvo neste aparelho a cada toque (AsyncStorage; no navegador é o
+// localStorage), separado por usuário. Quando chega na proposta, vai para a nuvem
+// (ver src/logica/nuvem.ts). O perfil (nome, telefone, valores) vem da nuvem ao entrar.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
 
 import { catalogo, comodoTipo, type ItemId } from '@/dados/catalogo';
 import { baixarCatalogo, carregarCatalogoGuardado } from '@/dados/sincronizarCatalogo';
+import { enviarFila, perfilDaNuvem, temPendentes, type PerfilNuvem } from '@/logica/nuvem';
 
 /** Sugestões de itens por cômodo (aba Cômodos): decidido deixar para depois (18/11/2026). */
 export const USAR_SUGESTOES = false;
@@ -33,7 +35,10 @@ export interface Comodo {
 }
 
 export interface Projeto {
+  /** uuid: o mesmo id no aparelho e no banco. */
   id: string;
+  /** Número do orçamento (nº 1, 2, 3...), dado pelo banco. null = ainda não chegou à nuvem. */
+  numero?: number | null;
   criadoEm: number;
   imovel: string | null;
   /** Quantos cômodos de cada tipo. Ex.: { quarto: 3 } */
@@ -77,15 +82,30 @@ type Acao =
   | { tipo: 'cliente'; campo: 'nome' | 'telefone'; valor: string }
   | { tipo: 'perfil'; campo: 'nome' | 'telefone'; valor: string }
   | { tipo: 'valorServico'; servico: string; valor: number | null }
-  | { tipo: 'ultimaTela'; tela: string };
+  | { tipo: 'ultimaTela'; tela: string }
+  | { tipo: 'numero'; projetoId: string; numero: number }
+  | { tipo: 'perfilNuvem'; perfil: Perfil };
 
 const CHAVE_ARMAZENAMENTO = 'ajuda-automacao:v1';
 
 const PERFIL_VAZIO: Perfil = { nome: '', telefone: '', valores: {} };
 
+/** uuid versão 4. O banco usa uuid como chave do orçamento. */
+export function novoId(): string {
+  const c = globalThis.crypto as Crypto | undefined;
+  if (c?.randomUUID) return c.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (x) => {
+    const n = (Math.random() * 16) | 0;
+    return (x === 'x' ? n : (n & 0x3) | 0x8).toString(16);
+  });
+}
+
+const ehUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
 function criarProjeto(): Projeto {
   return {
-    id: String(Date.now()),
+    id: novoId(),
+    numero: null,
     criadoEm: Date.now(),
     imovel: null,
     contagem: {},
@@ -127,12 +147,15 @@ function noProjeto(estado: Estado, mudar: (p: Projeto) => Projeto): Estado {
 
 function redutor(estado: Estado, acao: Acao): Estado {
   switch (acao.tipo) {
-    case 'carregar':
+    case 'carregar': {
+      const projeto = acao.dados.projeto ?? null;
       return {
         carregado: true,
-        projeto: acao.dados.projeto ?? null,
+        // Projetos de antes do login tinham id de data ("1763...") — o banco precisa de uuid.
+        projeto: projeto && !ehUuid(projeto.id) ? { ...projeto, id: novoId() } : projeto,
         perfil: { ...PERFIL_VAZIO, ...acao.dados.perfil, valores: { ...acao.dados.perfil?.valores } },
       };
+    }
     case 'novoProjeto':
       return { ...estado, projeto: criarProjeto() };
     case 'imovel':
@@ -189,37 +212,89 @@ function redutor(estado: Estado, acao: Acao): Estado {
     case 'ultimaTela':
       if (!estado.projeto || estado.projeto.ultimaTela === acao.tela) return estado;
       return noProjeto(estado, (p) => ({ ...p, ultimaTela: acao.tela }));
+    case 'numero':
+      if (estado.projeto?.id !== acao.projetoId || estado.projeto.numero === acao.numero) return estado;
+      return noProjeto(estado, (p) => ({ ...p, numero: acao.numero }));
+    case 'perfilNuvem':
+      return { ...estado, perfil: acao.perfil };
   }
+}
+
+// ---------------------------------------------------------------- Perfil ↔ nuvem
+// No app, os valores de mão de obra ficam pelo NOME do serviço; no banco, pelo CÓDIGO (S01...).
+
+export function perfilParaNuvem(perfil: Perfil): PerfilNuvem {
+  const valores: Record<string, number> = {};
+  for (const [nome, valor] of Object.entries(perfil.valores)) {
+    const codigo = catalogo.servicos.find((s) => s.servico === nome)?.id;
+    if (codigo) valores[codigo] = valor;
+  }
+  return { nome: perfil.nome, telefone: perfil.telefone, valores };
+}
+
+function perfilDaNuvemParaApp(nuvem: PerfilNuvem): Perfil {
+  const valores: Record<string, number> = {};
+  for (const [codigo, valor] of Object.entries(nuvem.valores)) {
+    const nome = catalogo.servicos.find((s) => s.id === codigo)?.servico;
+    if (nome) valores[nome] = valor;
+  }
+  return { nome: nuvem.nome, telefone: nuvem.telefone, valores };
 }
 
 const Contexto = createContext<{ estado: Estado; dispatch: Dispatch<Acao> } | null>(null);
 
-export function ProvedorProjeto({ children }: { children: ReactNode }) {
+interface Guardado {
+  /** id do usuário dono destes dados (outro eletricista no mesmo aparelho começa do zero). */
+  dono?: string;
+  projeto?: Projeto | null;
+  perfil?: Perfil;
+}
+
+/**
+ * `usuario` = id do eletricista logado. Use com key={usuario} para recomeçar ao trocar de conta.
+ * Sem usuário (tela de entrar), não lê nem grava nada.
+ */
+export function ProvedorProjeto({ usuario, children }: { usuario: string | null; children: ReactNode }) {
   const [estado, dispatch] = useReducer(redutor, { carregado: false, projeto: null, perfil: PERFIL_VAZIO });
 
   useEffect(() => {
+    if (!usuario) {
+      dispatch({ tipo: 'carregar', dados: {} });
+      return;
+    }
     // Primeiro o catálogo guardado (só leitura no aparelho, sem esperar internet);
     // depois de abrir, baixa o do banco em segundo plano para a próxima vez.
     carregarCatalogoGuardado()
       .then(() => AsyncStorage.getItem(CHAVE_ARMAZENAMENTO))
       .then((texto) => {
-        let dados = {};
+        let dados: Guardado = {};
         try {
           dados = texto ? JSON.parse(texto) : {};
         } catch {
           dados = {};
         }
-        dispatch({ tipo: 'carregar', dados });
+        // Dados de antes do login (sem dono) ficam com o primeiro que entrar neste aparelho.
+        dispatch({ tipo: 'carregar', dados: !dados.dono || dados.dono === usuario ? dados : {} });
       })
       .catch(() => dispatch({ tipo: 'carregar', dados: {} }))
-      .finally(() => baixarCatalogo());
-  }, []);
+      .finally(async () => {
+        baixarCatalogo();
+        // Perfil da nuvem (vale o que foi salvo por último, em qualquer aparelho), a não ser
+        // que este aparelho tenha mudanças que ainda não subiram.
+        if (!(await temPendentes(usuario))) {
+          const nuvem = await perfilDaNuvem(usuario).catch(() => null);
+          if (nuvem) dispatch({ tipo: 'perfilNuvem', perfil: perfilDaNuvemParaApp(nuvem) });
+        }
+        enviarFila(usuario).catch(() => {});
+      });
+  }, [usuario]);
 
   useEffect(() => {
-    if (!estado.carregado) return;
+    if (!estado.carregado || !usuario) return;
     const { projeto, perfil } = estado;
-    AsyncStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ projeto, perfil })).catch(() => {});
-  }, [estado]);
+    const guardado: Guardado = { dono: usuario, projeto, perfil };
+    AsyncStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(guardado)).catch(() => {});
+  }, [estado, usuario]);
 
   return <Contexto.Provider value={{ estado, dispatch }}>{children}</Contexto.Provider>;
 }

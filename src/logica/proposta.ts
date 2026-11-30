@@ -1,9 +1,10 @@
 // Totais da proposta, HTML do PDF e texto do WhatsApp.
 import { marcaModelo, type Produto } from '@/dados/catalogo';
 import { ilustracoes } from '@/dados/ilustracoes';
-import type { Perfil, Projeto } from '@/estado/projeto';
+import { perfilParaNuvem, type Perfil, type Projeto } from '@/estado/projeto';
 
 import { formatarReais } from './dinheiro';
+import type { Envio, ItemEnvio } from './nuvem';
 import type { LinhaServico, Recomendacao } from './recomendar';
 
 export interface EquipamentoTotal {
@@ -117,7 +118,7 @@ export function htmlProposta(projeto: Projeto, perfil: Perfil, rec: Recomendacao
   const cliente = projeto.cliente;
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Proposta de automação${cliente.nome ? ` — ${escapar(cliente.nome)}` : ''}</title>
+<title>Proposta de automação${projeto.numero ? ` nº ${projeto.numero}` : ''}${cliente.nome ? ` — ${escapar(cliente.nome)}` : ''}</title>
 <style>
   body { font-family: Arial, Helvetica, sans-serif; color: #1B2430; margin: 28px; font-size: 13px; }
   h1 { font-size: 22px; margin: 0 0 4px; }
@@ -144,7 +145,7 @@ export function htmlProposta(projeto: Projeto, perfil: Perfil, rec: Recomendacao
 </style></head>
 <body>
   <div class="topo">
-    <div><h1>Proposta de automação residencial</h1><div>Data: ${dataDeHoje()} · Validade: 15 dias</div></div>
+    <div><h1>Proposta de automação residencial</h1><div>${projeto.numero ? `Orçamento nº ${projeto.numero} · ` : ''}Data: ${dataDeHoje()} · Validade: 15 dias</div></div>
     <div class="direita"><b>${escapar(perfil.nome || 'Eletricista')}</b><br>${escapar(perfil.telefone)}</div>
   </div>
   <div><b>Cliente:</b> ${escapar(cliente.nome || '—')}${cliente.telefone ? ` · ${escapar(cliente.telefone)}` : ''}</div>
@@ -161,6 +162,47 @@ export function htmlProposta(projeto: Projeto, perfil: Perfil, rec: Recomendacao
   ${avisos ? `<div class="aviso"><b>Observações técnicas</b><ul>${avisos}</ul></div>` : ''}
   <p class="prototipo">Gerado pelo protótipo do Ajuda Automação. Os produtos ainda estão em verificação (homologação Anatel e manual do fabricante).</p>
 </body></html>`;
+}
+
+/** O que vai para a nuvem: resumo para a lista, cópia do PDF e os produtos de cada cômodo. */
+export function montarEnvio(
+  projeto: Projeto,
+  perfil: Perfil,
+  rec: Recomendacao,
+  totais: Totais,
+  pdfHtml: string,
+  enviado: boolean,
+): Omit<Envio, 'guardadoEm'> {
+  // Um item por produto e cômodo ("casa" = projeto inteiro, gravado como '').
+  const itens = new Map<string, ItemEnvio>();
+  for (const grupo of rec.grupos) {
+    const comodo = grupo.chave === 'casa' ? '' : grupo.chave;
+    for (const linha of grupo.linhas) {
+      if (!linha.produto || linha.quantidade <= 0) continue;
+      const chave = `${linha.produto.id}|${comodo}`;
+      const atual = itens.get(chave) ?? {
+        codigo: linha.produto.id,
+        ...(linha.produto.registro ? { registro: linha.produto.registro } : {}),
+        comodo,
+        quantidade: 0,
+        trocado: false,
+      };
+      atual.quantidade += linha.quantidade;
+      atual.trocado ||= !!projeto.trocas[linha.chave];
+      itens.set(chave, atual);
+    }
+  }
+  return {
+    id: projeto.id,
+    clienteNome: projeto.cliente.nome.trim(),
+    clienteTelefone: projeto.cliente.telefone.trim(),
+    total: totais.total,
+    enviado,
+    dados: { versao: 1, projeto, perfil },
+    pdfHtml,
+    itens: [...itens.values()],
+    perfil: perfilParaNuvem(perfil),
+  };
 }
 
 /** Texto curto para mandar no WhatsApp junto com o PDF. */

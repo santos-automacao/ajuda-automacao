@@ -35,13 +35,18 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 - Palavras de eletricista, não de informática ("teclas do interruptor", "fio neutro", "127 V (110)").
 - Funciona sem internet; salva sozinho a cada toque.
 
-## Onde paramos (26/11/2026)
+## Onde paramos (29/11/2026)
 
-- PR #1 (`skill/atualizar-catalogo`) **juntado na `main`** em 25/11; a Vercel publicou sozinha (ela publica a cada push na `main`).
-- Trabalho na branch **`catalogo-do-banco`**: o app lê o catálogo do Supabase e guarda cópia no aparelho (projeto em `docs/superpowers/specs/2026-11-26-catalogo-do-banco-design.md`, plano em `docs/superpowers/plans/`). Banco já atualizado (migração `20261126000000_catalogo_do_banco.sql` aplicada).
-- Catálogo com histórico (migração `20261126010000_historico_catalogo.sql`): nas 7 tabelas, `id` = registro, `codigo` = código da planilha, `stareg` A/I. Nada é apagado; o orçamento guarda id + código.
-- Para continuar em outro computador: `git fetch origin` → `git checkout catalogo-do-banco` → `git pull` → `npm install`.
-- Próximo: 2. login, 3. orçamentos na nuvem (daí sai o "mais escolhidos").
+- PR #2 (`catalogo-do-banco`) juntado na `main`: o app lê o catálogo do Supabase (com histórico: `id` = registro, `codigo` = código da planilha, `stareg` A/I).
+- Trabalho na branch **`login-e-orcamentos`** (ainda sem PR): login por e-mail e senha, "Meus orçamentos" na nuvem (nº por eletricista, PDF guardado), fila sem internet, tela "Administração" (só o admin cria contas).
+- No banco já está tudo aplicado: migrações `20261129000000_orcamentos_na_nuvem.sql` e `20261129010000_administrador.sql`, Edge Function `admin-eletricistas` publicada, conta de administrador do dono criada (papel admin, troca a senha no primeiro acesso).
+- Testado no navegador (390 e 1366 px): login, orçamento na nuvem, fila sem internet, outro aparelho, tela de entrar sem "Criar conta".
+- **Falta (próxima sessão):**
+  1. O dono testar a tela Administração com a conta dele (entrar → criar senha → cadastrar eletricista de teste → entrar como ele). Depois o Claude confere no banco e apaga o eletricista de teste.
+  2. Conferir no painel: "Allow new users to sign up" desligado e "Confirm email" desligado.
+  3. Site URL / Redirect URLs com o endereço da Vercel (anotar o endereço aqui).
+  4. Abrir o PR `login-e-orcamentos` → `main`.
+- Para continuar em outro computador: `git fetch origin` → `git checkout login-e-orcamentos` → `git pull` → `npm install`.
 
 ## Estado atual (18/11/2026)
 
@@ -59,7 +64,11 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 1. Testar o protótipo com 3 a 5 eletricistas (de preferência os mais velhos) e anotar onde travam.
 2. Verificar os produtos da planilha (número Anatel + manual) e cadastrar o que falta: tomada inteligente de embutir, motor de cortina, sensores de gás/vazamento/abertura/fumaça, central Zigbee.
 3. Ajustar as telas conforme o teste.
-4. Supabase: banco criado e catálogo carregado (23/11/2026). App lendo o catálogo do banco (26/11/2026). Falta: tela de login e salvar orçamentos na nuvem.
+4. Supabase: catálogo do banco (26/11/2026). Login por e-mail e senha + "Meus orçamentos" (29/11/2026, branch `login-e-orcamentos`). Falta: aplicar a migração `20261129000000_orcamentos_na_nuvem.sql`, configurar Site URL / Redirect URLs no painel do Supabase e testar com conta real. Depois: entrar com código por e-mail.
+   - Itens 1, 2 e 3 esperam a avaliação das planilhas pelo professor de automação residencial.
+   - **Só o administrador cria contas (decisão do dono, 29/11/2026):** tela "Administração" no app + Edge Function `admin-eletricistas`. No painel: Authentication → Sign In / Providers → "Allow new users to sign up" desligado. Conta criada pelo administrador já nasce confirmada; senha provisória trocada no primeiro acesso.
+   - **Confirmação de e-mail: desligada por enquanto (decisão do dono, 29/11/2026).** No painel do Supabase: Authentication → Sign In / Providers → Email → "Confirm email" desligado.
+   - **Tarefa futura: ligar a confirmação de e-mail.** Antes de ligar: (a) Site URL e Redirect URLs com o endereço da Vercel (Authentication → URL Configuration); (b) configurar um SMTP próprio (ex.: Resend), porque o e-mail do plano grátis tem limite baixo por hora; (c) testar criar conta → e-mail → link → entrar. O app já trata os dois casos (com e sem confirmação), não precisa mudar código.
 5. Mostrar no app a "opção nacional" de cada tipo de aparelho e os "mais escolhidos pelos eletricistas".
 6. Depois: link para o cliente aprovar, 3 pacotes, Apartamento e Comércio.
 
@@ -69,7 +78,8 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 - Web: `web.output = "single"`.
   - Vercel: configurada em `vercel.json` (site na raiz, todo endereço abre o `index.html`). Plano Hobby é só para uso não comercial — trocar de plano quando o app gerar receita.
   - GitHub Pages: o endereço-base vem da variável `BASE_URL` (ver `app.config.ts` e `.github/workflows/pages.yml`).
-- Armazenamento local: `@react-native-async-storage/async-storage`.
+- Armazenamento local: `@react-native-async-storage/async-storage` (projeto em andamento, sessão do login, fila de orçamentos sem internet).
+- Login: Supabase Auth (`src/estado/sessao.tsx`); telas `entrar`, `nova-senha`, `admin`; proteção com `Stack.Protected` em `src/app/_layout.tsx`. Papel do usuário em `perfis.papel` (eletricista/admin). Edge Function `supabase/functions/admin-eletricistas` (cria conta e senha provisória; usa a chave secreta, que nunca vai no app). Orçamentos na nuvem: `src/logica/nuvem.ts` (fila + funções `salvar_orcamento`/`salvar_perfil` do banco); lista em `src/app/orcamentos.tsx`.
 - PDF: no navegador abre a janela de impressão (`src/logica/pdf.web.ts`); no celular usa expo-print + expo-sharing (`src/logica/pdf.ts`).
 - Desenhos: SVG em `design/ilustracoes/svg/`, convertidos em `src/dados/ilustracoes.ts`. No navegador viram imagem (`Ilustracao.web.tsx`); no celular, react-native-svg (`Ilustracao.tsx`).
 - Planilha lida com `read-excel-file` (o exceljs falha com planilhas que têm imagens). Para gravar na planilha, editar o XML da aba: openpyxl/exceljs apagam os desenhos.

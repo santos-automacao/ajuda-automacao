@@ -2,7 +2,7 @@
 
 > Nome provisório. Documento de planejamento, versão 3 — 18/11/2026.
 > Arquivos relacionados: [catálogo](../catalogo/catalogo-casa.xlsx) · [ilustrações](../design/ilustracoes/) · [histórico de decisões](decisoes.md)
-> **Protótipo navegável:** Vercel (`*.vercel.app`, principal) · reserva https://grs2001.github.io/ajuda-automacao/ (sem banco e sem login)
+> **Protótipo navegável:** Vercel (`*.vercel.app`, principal) · reserva https://grs2001.github.io/ajuda-automacao/ (com login; orçamentos guardados na conta)
 
 ## 1. Visão
 
@@ -25,7 +25,7 @@
 | Tecnologia | Expo (React Native) + Supabase, tudo em TypeScript. Atualizações chegam sozinhas no app (seção 10) |
 | Monetização | Grátis para o eletricista → links de afiliado → plano Pro depois |
 | Sugestões por cômodo | **Adiadas** (18/11): no protótipo os itens começam em zero |
-| Protótipo | Sem banco de dados e sem login (entram depois, junto com o Supabase) |
+| Protótipo | Login por e-mail e senha (obrigatório); orçamentos e perfil na conta (Supabase); levantamento em andamento só no aparelho |
 
 ## 2. Usuários
 
@@ -221,7 +221,7 @@ Ainda faltam desenhos para cada tipo de aparelho (hoje cada tipo usa o desenho d
 
 **Por que não Flutter:** é bom para app, mas a atualização sem loja depende de serviço de terceiros e a versão web é mais fraca.
 
-**MVP sem login:** os projetos ficam no celular e o catálogo vem do Supabase. Login e sincronização na nuvem entram na versão 2. O risco é perder os projetos se o celular for trocado, o que é aceitável no beta.
+**Login no MVP (mudou em 29/11/2026):** login obrigatório por e-mail e senha. O orçamento vai para a conta ao chegar na proposta (com fila quando não há internet) e aparece em "Meus orçamentos" no celular e no computador. Entrar com código por e-mail fica para depois.
 
 ### Estrutura de pastas
 
@@ -251,7 +251,7 @@ ajudaAutomacao/
 2. ~~Passos 1 a 6, PDF, WhatsApp e guia de instalação.~~ Feito no protótipo.
 3. Ajustar as telas com o resultado do teste com eletricistas.
 4. Testar no celular com Expo Go (PDF nativo e desenhos).
-5. Supabase: catálogo no banco e login.
+5. ~~Supabase: catálogo no banco e login.~~ Catálogo do banco (26/11) e login + "Meus orçamentos" (29/11).
 6. Testes automáticos das regras elétricas.
 7. Beta com um grupo pequeno de eletricistas.
 
@@ -260,7 +260,7 @@ ajudaAutomacao/
 - Link para o cliente aprovar a proposta.
 - 3 pacotes (básico, intermediário, completo).
 - Apartamento e Comércio.
-- Login com sincronização na nuvem.
+- Entrar com código enviado por e-mail (sem senha).
 - Manual da casa para o cliente.
 - Plano Pro.
 

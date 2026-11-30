@@ -6,6 +6,7 @@ import { Botao } from '@/componentes/Botoes';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
 import { totalComodos, useApp } from '@/estado/projeto';
+import { useSessao } from '@/estado/sessao';
 import { irPara } from '@/logica/navegar';
 import { cores, fonte } from '@/tema';
 
@@ -17,7 +18,9 @@ const COMO_FUNCIONA = [
 
 export default function Inicio() {
   const { estado, dispatch } = useApp();
+  const { sessao, sair, papel } = useSessao();
   const [confirmar, setConfirmar] = useState(false);
+  const [confirmarSair, setConfirmarSair] = useState(false);
 
   if (!estado.carregado) return <Carregando />;
 
@@ -28,8 +31,14 @@ export default function Inicio() {
     irPara('/projeto/imovel');
   };
   const resumoAnterior = anterior
-    ? [`${totalComodos(anterior)} cômodo(s)`, anterior.cliente.nome].filter(Boolean).join(' · ')
+    ? [anterior.numero ? `Nº ${anterior.numero}` : '', `${totalComodos(anterior)} cômodo(s)`, anterior.cliente.nome]
+        .filter(Boolean)
+        .join(' · ')
     : '';
+  // Já chegou na proposta: está guardado na conta e continua em "Meus orçamentos".
+  const avisoNovo = anterior?.numero
+    ? `O orçamento nº ${anterior.numero} sai deste aparelho, mas continua em “Meus orçamentos”.`
+    : 'O projeto anterior será apagado deste aparelho.';
 
   return (
     <Tela
@@ -63,16 +72,35 @@ export default function Inicio() {
       ) : null}
 
       {anterior && confirmar ? (
-        <Aviso titulo="Começar um projeto novo?" itens={['O projeto anterior será apagado deste aparelho.']}>
+        <Aviso titulo="Começar um projeto novo?" itens={[avisoNovo]}>
           <Botao texto="Sim, começar novo" onPress={comecar} />
           <Botao variante="secundario" texto="Não, voltar" onPress={() => setConfirmar(false)} />
         </Aviso>
       ) : null}
 
+      <Botao variante="secundario" texto="📋 Meus orçamentos" detalhe="Abrir o PDF dos orçamentos feitos" onPress={() => irPara('/orcamentos')} />
+      {papel === 'admin' ? (
+        <Botao variante="secundario" texto="⚙️ Administração" detalhe="Cadastrar eletricistas" onPress={() => irPara('/admin')} />
+      ) : null}
+
       <Text style={s.nota}>
-        Protótipo para teste. Os produtos ainda estão em verificação. O projeto fica salvo só neste aparelho: nada
-        é enviado para a internet.
+        Protótipo para teste. Os produtos ainda estão em verificação. O projeto em andamento fica salvo neste aparelho;
+        quando chega na proposta, vai também para a sua conta.
       </Text>
+
+      <View style={s.conta}>
+        <Text style={s.nota}>Conta: {sessao?.user.email}</Text>
+        {confirmarSair ? (
+          <Aviso
+            titulo="Sair da conta neste aparelho?"
+            itens={['Para entrar de novo, você vai precisar do e-mail e da senha.']}>
+            <Botao texto="Sim, sair" onPress={() => sair()} />
+            <Botao variante="secundario" texto="Não, voltar" onPress={() => setConfirmarSair(false)} />
+          </Aviso>
+        ) : (
+          <Botao variante="link" texto="Sair da conta" onPress={() => setConfirmarSair(true)} />
+        )}
+      </View>
     </Tela>
   );
 }
@@ -91,5 +119,6 @@ const s = StyleSheet.create({
   },
   numeroTexto: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
   texto: { flex: 1, fontSize: fonte.texto, color: cores.texto, lineHeight: 25 },
+  conta: { gap: 8, marginTop: 8 },
   nota: { fontSize: fonte.pequeno, color: cores.textoSuave, textAlign: 'center', lineHeight: 21 },
 });
