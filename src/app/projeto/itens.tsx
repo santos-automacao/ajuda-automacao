@@ -1,4 +1,5 @@
 // Passo 3 — o que automatizar em cada cômodo (uma tela por cômodo).
+// Referência: docs/prototipo/3-itens.html
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
@@ -10,7 +11,7 @@ import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
 import { catalogo } from '@/dados/catalogo';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
-import { nomeComodo, totalItensComodo, useApp, useMarcarTela } from '@/estado/projeto';
+import { nomeComodo, useApp, useMarcarTela } from '@/estado/projeto';
 import { irPara, voltarOu } from '@/logica/navegar';
 import { cores } from '@/tema';
 
@@ -34,44 +35,41 @@ export default function TelaItens() {
   const ultimo = indice === total - 1;
   const ir = (i: number) => router.setParams({ c: String(i) });
 
+  const comodos = (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.faixa} contentContainerStyle={s.chips}>
+      {projeto.comodos.map((x, i) => {
+        const atual = i === indice;
+        return (
+          <Pressable
+            key={x.uid}
+            onPress={() => ir(i)}
+            accessibilityRole="button"
+            accessibilityLabel={`Ir para ${nomeComodo(projeto, x)}`}
+            accessibilityState={{ selected: atual }}
+            style={[s.chip, atual && s.chipAtual]}>
+            <Ilustracao nome={`comodo_${x.tipo}` as NomeIlustracao} tamanho={30} />
+            <Text style={[s.chipTexto, atual && s.chipTextoAtual]}>{nomeComodo(projeto, x)}</Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+
   return (
     <Tela
       passo={3}
+      topo={comodos}
       titulo={`${nome}: o que automatizar?`}
-      subtitulo={`Cômodo ${indice + 1} de ${total}. Use − e + em cada item.`}
+      subtitulo={`Cômodo ${indice + 1} de ${total}. Luz: conte as teclas do interruptor, não as lâmpadas.`}
       chaveRolagem={indice}
       voltar={() => (indice > 0 ? ir(indice - 1) : voltarOu('/projeto/comodos'))}
-      continuar={() => (ultimo ? irPara('/projeto/perguntas?q=0') : ir(indice + 1))}
-      textoContinuar={ultimo ? 'Continuar →' : 'Próximo cômodo →'}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-        {projeto.comodos.map((x, i) => {
-          const atual = i === indice;
-          const itens = totalItensComodo(x);
-          return (
-            <Pressable
-              key={x.uid}
-              onPress={() => ir(i)}
-              accessibilityRole="button"
-              accessibilityLabel={`Ir para ${nomeComodo(projeto, x)}`}
-              accessibilityState={{ selected: atual }}
-              style={[s.chip, atual && s.chipAtual]}>
-              <Ilustracao nome={`comodo_${x.tipo}` as NomeIlustracao} tamanho={32} />
-              <Text style={[s.chipTexto, atual && s.chipTextoAtual]}>{nomeComodo(projeto, x)}</Text>
-              {itens > 0 ? <Text style={s.chipConta}>{itens}</Text> : null}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      <Aviso nivel="info" itens={['Luz: conte as teclas do interruptor, não as lâmpadas. 5 lâmpadas na mesma tecla = 1.']} />
-
+      continuar={() => (ultimo ? irPara('/projeto/perguntas?q=0') : ir(indice + 1))}>
       <GradeBlocos>
         {catalogo.itens.map((item) => (
           <LinhaContador
             key={item.id}
             ilustracao={`item_${item.id}` as NomeIlustracao}
             nome={item.botao}
-            detalhe={item.pergunta}
             valor={comodo.itens[item.id] ?? 0}
             onMudar={(quantidade) => dispatch({ tipo: 'itemComodo', uid: comodo.uid, item: item.id, quantidade })}
           />
@@ -97,32 +95,22 @@ export default function TelaItens() {
 }
 
 const s = StyleSheet.create({
-  chips: { gap: 8, paddingVertical: 2 },
+  faixa: { marginHorizontal: -16, flexGrow: 0 },
+  chips: { gap: 8, paddingHorizontal: 16 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    minHeight: 52,
-    borderRadius: 26,
-    borderWidth: 2,
+    minHeight: 48,
+    paddingVertical: 6,
+    paddingLeft: 8,
+    paddingRight: 14,
+    borderRadius: 24,
+    borderWidth: 1,
     borderColor: cores.bordaVidro,
     backgroundColor: cores.cartao,
   },
   chipAtual: { borderColor: cores.primaria, backgroundColor: cores.primaria },
-  chipTexto: { fontSize: 16, fontWeight: '600', color: cores.texto },
-  chipTextoAtual: { color: '#FFFFFF', fontWeight: '800' },
-  chipConta: {
-    minWidth: 26,
-    textAlign: 'center',
-    fontSize: 14,
-    fontWeight: '800',
-    color: cores.texto,
-    backgroundColor: cores.destaque,
-    borderRadius: 13,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    overflow: 'hidden',
-  },
+  chipTexto: { fontSize: 15, fontWeight: '700', color: cores.texto },
+  chipTextoAtual: { color: '#FFFFFF' },
 });

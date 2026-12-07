@@ -30,6 +30,28 @@ export const cores = {
   infoFundo: 'rgba(228, 233, 255, 0.85)',
   infoBorda: '#C7D0F5',
   desabilitado: '#B9B2CF',
+  /** Texto das linhas dentro do aviso amarelo. */
+  atencaoCorpo: '#5C4300',
+  /** Texto claro sobre o fundo escuro (detalhe do botão principal, total). */
+  textoSobreEscuro: '#D9D5E8',
+  /** Contorno fino de campos e botões pequenos (− , Trocar). */
+  bordaControle: 'rgba(31, 27, 46, 0.15)',
+  /** Linha que separa os serviços. */
+  divisoria: 'rgba(31, 27, 46, 0.08)',
+  /** Fundo do seletor de duas opções ("Quem compra"). */
+  trilho: 'rgba(31, 27, 46, 0.06)',
+  /** Fundo dos campos de digitar. */
+  campo: 'rgba(255, 255, 255, 0.9)',
+  /** Bloco sem nada escolhido (cômodos, itens, respostas). */
+  blocoVazio: 'rgba(255, 255, 255, 0.6)',
+  sucessoTexto: '#166534',
+  sucessoTextoForte: '#14532D',
+  sucessoBorda: '#86D19B',
+  sucessoFundoPasso: '#E7F7EC',
+  seloAtencaoFundo: '#FFF1CC',
+  seloAtencaoTexto: '#7A5200',
+  seloInfoFundo: '#E4E9FF',
+  seloInfoTexto: '#3949AB',
 };
 
 /** Manchas de cor do fundo (rosa, azul e lilás). */
@@ -56,3 +78,5 @@ export const LARGURA_DUAS_COLUNAS = 900;
 export const TOQUE_MINIMO = 60;
 
 export const sombra = { boxShadow: '0 8px 24px rgba(90, 60, 150, 0.10)' } as const;
+/** Sombra mais leve dos blocos de contagem (cômodos e itens). */
+export const sombraBloco = { boxShadow: '0 6px 18px rgba(90, 60, 150, 0.08)' } as const;

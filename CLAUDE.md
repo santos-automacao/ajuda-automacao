@@ -32,7 +32,7 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 - Cômodos e itens em blocos: desenho em cima, nome embaixo e `[ − ] 2 [ + ]` no pé (2 colunas no celular, 3 no notebook).
 - Visual "vidro": fundo pastel claro, cartões brancos meio transparentes, botão principal escuro. Cores e medidas só em `src/tema.ts`.
 - Nada de digitar no levantamento; só no passo 6 (nomes, telefones, valores).
-- Barra fixa embaixo com "← Voltar" e "Continuar →".
+- Barra fixa embaixo com "Voltar" e "Continuar" (visual em `docs/prototipo/`).
 - Palavras de eletricista, não de informática ("teclas do interruptor", "fio neutro", "127 V (110)").
 - Funciona sem internet; salva sozinho a cada toque.
 

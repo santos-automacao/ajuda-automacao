@@ -85,3 +85,12 @@ Registro das conversas de planejamento, para continuar o projeto em qualquer com
   - Os desenhos 3D são imagens PNG dentro do SVG (o Fluent 3D não existe em vetor). Licenças em `design/ilustracoes/LICENCAS.md`.
   - Os emojis do WhatsApp não podem ser usados (são da Meta).
 - **Cômodos e itens em blocos:** a regra "um só padrão de linha" mudou. Agora é um bloco com o desenho em cima, o nome embaixo e o − / + no pé, em 2 colunas no celular e 3 no notebook. Motivo: nomes longos ("Ar-condicionado", "Área de serviço") cabem sem quebrar e a tela fica parecida com os apps que o eletricista já usa.
+- **Telas do app iguais ao protótipo:** cada tela segue o arquivo dela em `docs/prototipo/` (ver o `LEIAME.md` de lá). Mudanças em relação ao app anterior:
+  - Cabeçalho fixo com a marca "⚡ Ajuda Automação" e "Passo X de 6"; a barra de baixo não tem mais fundo e os botões dizem só "Voltar" e "Continuar" (sem setas). No Imóvel não há "Voltar"; na Proposta o botão da direita é "Início"; no Guia só há "Voltar".
+  - Itens (passo 3): os cômodos ficam acima do título; a dica da luz passou para o subtítulo; os blocos não mostram mais a pergunta de ajuda embaixo do nome; o número de itens de cada cômodo saiu da faixa de cômodos.
+  - Perguntas (passo 4): faixa com o desenho de cada pergunta no alto (toque para ir direto a ela); título e ajuda dentro do cartão.
+  - Equipamentos (passo 5): um cartão por linha, com o cômodo no rótulo pequeno; o selo "App:" saiu ("Verificado/Em verificação", "Fabricado no Brasil" e "Precisa de central" continuam).
+  - Valores (passo 6): "Quem compra" virou seletor de duas metades; cada serviço tem desenho; total em cartão escuro.
+  - Proposta: a prévia mostra só os equipamentos e o total (o PDF continua completo).
+  - Guia: cada aparelho abre e fecha e cada passo é marcado com um toque (a marcação ainda não fica salva no aparelho). O aviso geral "Atenção nesta obra" saiu, como no protótipo; os cuidados de cada aparelho continuam.
+  - A fonte Manrope do protótipo ainda não foi trocada (passo separado).

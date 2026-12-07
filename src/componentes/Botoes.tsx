@@ -1,32 +1,28 @@
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
-import { cores, fonte, raio, sombra, TOQUE_MINIMO } from '@/tema';
+import { cores, raio, sombra, TOQUE_MINIMO } from '@/tema';
 
-type Variante = 'primario' | 'secundario' | 'whatsapp' | 'link';
+type Variante = 'primario' | 'secundario' | 'whatsapp';
 
 const FUNDO: Record<Variante, string> = {
   primario: cores.primaria,
   secundario: cores.cartao,
   whatsapp: cores.whatsapp,
-  link: 'transparent',
 };
 const FUNDO_PRESSIONADO: Record<Variante, string> = {
   primario: cores.primariaPressionada,
   secundario: cores.cartaoSolido,
   whatsapp: '#116A32',
-  link: cores.primariaClara,
 };
 const COR_TEXTO: Record<Variante, string> = {
   primario: '#FFFFFF',
-  secundario: cores.primaria,
+  secundario: cores.texto,
   whatsapp: '#FFFFFF',
-  link: cores.primaria,
 };
-const BORDA: Record<Variante, string> = {
-  primario: cores.primaria,
-  secundario: cores.bordaVidro,
-  whatsapp: cores.whatsapp,
-  link: 'transparent',
+const COR_DETALHE: Record<Variante, string> = {
+  primario: cores.textoSobreEscuro,
+  secundario: cores.textoSuave,
+  whatsapp: '#FFFFFF',
 };
 
 interface BotaoProps {
@@ -36,12 +32,54 @@ interface BotaoProps {
   desabilitado?: boolean;
   detalhe?: string;
   estilo?: StyleProp<ViewStyle>;
+  estiloTexto?: StyleProp<TextStyle>;
   rotulo?: string;
-  /** Letra e margem um pouco menores, para caber em celular estreito. */
-  compacto?: boolean;
+  /** Texto encostado à esquerda (ex.: "Continuar projeto anterior" no Início). */
+  aEsquerda?: boolean;
 }
 
-export function Botao({ texto, onPress, variante = 'primario', desabilitado, detalhe, estilo, rotulo, compacto }: BotaoProps) {
+/**
+ * Botão grande. Principal: escuro, pílula. Secundário: cartão de vidro com cantos de 24.
+ * Tamanho e cantos podem mudar por tela (ver docs/prototipo/).
+ */
+export function Botao({ texto, onPress, variante = 'primario', desabilitado, detalhe, estilo, estiloTexto, rotulo, aEsquerda }: BotaoProps) {
+  const secundario = variante === 'secundario';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={rotulo ?? (detalhe ? `${texto}. ${detalhe}` : texto)}
+      accessibilityState={{ disabled: !!desabilitado }}
+      disabled={desabilitado}
+      onPress={onPress}
+      style={({ pressed }) => [
+        s.botao,
+        secundario && s.secundario,
+        aEsquerda && s.aEsquerda,
+        { backgroundColor: pressed ? FUNDO_PRESSIONADO[variante] : FUNDO[variante] },
+        desabilitado && s.desabilitado,
+        estilo,
+      ]}>
+      <Text
+        style={[
+          s.texto,
+          secundario && s.textoSecundario,
+          aEsquerda && s.textoEsquerda,
+          { color: desabilitado ? '#FFFFFF' : COR_TEXTO[variante] },
+          estiloTexto,
+        ]}>
+        {texto}
+      </Text>
+      {detalhe ? (
+        <Text style={[s.detalhe, aEsquerda && s.textoEsquerda, { color: desabilitado ? '#FFFFFF' : COR_DETALHE[variante] }]}>
+          {detalhe}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** Botão pequeno de contorno fino ("Trocar", "Ver manual"). */
+export function BotaoPequeno({ texto, onPress, desabilitado, rotulo }: { texto: string; onPress: () => void; desabilitado?: boolean; rotulo?: string }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -49,18 +87,8 @@ export function Botao({ texto, onPress, variante = 'primario', desabilitado, det
       accessibilityState={{ disabled: !!desabilitado }}
       disabled={desabilitado}
       onPress={onPress}
-      style={({ pressed }) => [
-        s.botao,
-        variante === 'secundario' && sombra,
-        { backgroundColor: pressed ? FUNDO_PRESSIONADO[variante] : FUNDO[variante], borderColor: BORDA[variante] },
-        desabilitado && s.desabilitado,
-        compacto && s.botaoCompacto,
-        estilo,
-      ]}>
-      <Text style={[s.texto, compacto && s.textoCompacto, { color: desabilitado ? '#FFFFFF' : COR_TEXTO[variante] }]}>
-        {texto}
-      </Text>
-      {detalhe ? <Text style={[s.detalhe, { color: COR_TEXTO[variante] }]}>{detalhe}</Text> : null}
+      style={({ pressed }) => [s.pequeno, pressed && s.pequenoPressionado]}>
+      <Text style={[s.pequenoTexto, desabilitado && s.pequenoTextoDesligado]}>{texto}</Text>
     </Pressable>
   );
 }
@@ -73,7 +101,7 @@ interface OpcaoProps {
   desabilitado?: boolean;
 }
 
-/** Opção grande de escolha única (respostas do passo 4, "quem compra" etc.). */
+/** Opção grande de escolha única (respostas do passo 4). */
 export function BotaoOpcao({ texto, detalhe, selecionado, onPress, desabilitado }: OpcaoProps) {
   return (
     <Pressable
@@ -88,9 +116,7 @@ export function BotaoOpcao({ texto, detalhe, selecionado, onPress, desabilitado 
         pressed && !selecionado && s.opcaoPressionada,
         desabilitado && s.opcaoDesabilitada,
       ]}>
-      <View style={[s.marca, selecionado && s.marcaSelecionada]}>
-        {selecionado ? <Text style={s.check}>✓</Text> : null}
-      </View>
+      <View style={[s.marca, selecionado && s.marcaSelecionada]} />
       <View style={s.opcaoTextos}>
         <Text style={s.opcaoTexto}>{texto}</Text>
         {detalhe ? <Text style={s.opcaoDetalhe}>{detalhe}</Text> : null}
@@ -103,46 +129,48 @@ const s = StyleSheet.create({
   botao: {
     minHeight: TOQUE_MINIMO,
     borderRadius: raio.botao,
-    borderWidth: 1,
-    paddingHorizontal: 20,
+    paddingHorizontal: 22,
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  secundario: { borderRadius: raio.cartao, borderWidth: 1, borderColor: cores.bordaVidro, ...sombra },
+  aEsquerda: { alignItems: 'flex-start' },
   desabilitado: { backgroundColor: cores.desabilitado, borderColor: cores.desabilitado },
-  botaoCompacto: { paddingHorizontal: 10 },
-  texto: { fontSize: fonte.botao, fontWeight: '700', textAlign: 'center' },
-  textoCompacto: { fontSize: 18 },
-  detalhe: { fontSize: fonte.pequeno, marginTop: 2, textAlign: 'center', opacity: 0.9 },
+  texto: { fontSize: 18, fontWeight: '800', textAlign: 'center' },
+  textoSecundario: { fontSize: 17 },
+  textoEsquerda: { textAlign: 'left' },
+  detalhe: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
+  pequeno: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: cores.bordaControle,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+  },
+  pequenoPressionado: { backgroundColor: cores.cartaoSolido },
+  pequenoTexto: { fontSize: 15, fontWeight: '700', color: cores.texto },
+  pequenoTextoDesligado: { color: cores.textoSuave },
   opcao: {
-    minHeight: 68,
+    minHeight: 62,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: cores.cartao,
-    borderRadius: raio.item,
+    backgroundColor: cores.blocoVazio,
+    borderRadius: 20,
     borderWidth: 2,
     borderColor: cores.bordaVidro,
     paddingHorizontal: 18,
-    paddingVertical: 12,
-    ...sombra,
+    paddingVertical: 10,
   },
-  opcaoSelecionada: { borderColor: cores.primaria, backgroundColor: cores.primariaClara },
+  opcaoSelecionada: { borderColor: cores.primaria, backgroundColor: cores.cartaoSolido },
   opcaoPressionada: { backgroundColor: cores.cartaoSolido },
   opcaoDesabilitada: { opacity: 0.5 },
-  marca: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 2,
-    borderColor: cores.primaria,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: cores.cartaoSolido,
-  },
-  marcaSelecionada: { backgroundColor: cores.primaria, borderColor: cores.primaria },
-  check: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
+  marca: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: cores.primaria },
+  marcaSelecionada: { backgroundColor: cores.primaria },
   opcaoTextos: { flex: 1 },
-  opcaoTexto: { fontSize: fonte.botao, fontWeight: '700', color: cores.texto },
-  opcaoDetalhe: { fontSize: fonte.pequeno, color: cores.textoSuave, marginTop: 2 },
+  opcaoTexto: { fontSize: 18, fontWeight: '700', color: cores.texto },
+  opcaoDetalhe: { fontSize: 14, color: cores.textoSuave, marginTop: 2 },
 });

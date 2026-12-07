@@ -1,16 +1,18 @@
-// Guia de instalação: passo a passo simples de cada tipo de aparelho desta obra.
+// Guia de instalação: passo a passo de cada tipo de aparelho desta obra.
+// Cada tipo abre e fecha; cada passo é marcado com um toque quando termina.
+// Referência: docs/prototipo/8-guia-instalacao.html
 import { Redirect } from 'expo-router';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Aviso, Cartao } from '@/componentes/Blocos';
-import { Botao } from '@/componentes/Botoes';
+import { BotaoPequeno } from '@/componentes/Botoes';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
 import { marcaModelo, tipoPorId, type TipoAparelho } from '@/dados/catalogo';
 import { useApp, useMarcarTela } from '@/estado/projeto';
 import { voltarOu } from '@/logica/navegar';
 import { recomendar, type Linha } from '@/logica/recomendar';
-import { cores, fonte } from '@/tema';
+import { cores, raio, sombra } from '@/tema';
 
 /** "1. Faça isso. 2. Depois aquilo." → ["Faça isso.", "Depois aquilo."] */
 function separarPassos(texto: string): string[] {
@@ -22,6 +24,9 @@ function separarPassos(texto: string): string[] {
 
 export default function TelaInstalacao() {
   const { estado } = useApp();
+  // undefined = o primeiro tipo começa aberto; null = todos fechados.
+  const [aberto, setAberto] = useState<string | null | undefined>(undefined);
+  const [feitos, setFeitos] = useState<Record<string, boolean>>({});
   useMarcarTela('/projeto/instalacao');
   const projeto = estado.projeto;
 
@@ -37,52 +42,64 @@ export default function TelaInstalacao() {
     entrada.linhas.push(linha);
     porTipo.set(tipo.id, entrada);
   }
-  const atencao = rec.alertas.filter((a) => a.nivel === 'atencao').map((a) => a.mensagem);
+  const tipos = [...porTipo.values()];
+  const abertoAgora = aberto === undefined ? (tipos[0]?.tipo.id ?? null) : aberto;
 
   return (
-    <Tela
-      titulo="Guia de instalação"
-      subtitulo="Passo a passo simples de cada aparelho desta obra. Confira sempre o manual do fabricante."
-      voltar={() => voltarOu('/projeto/proposta')}>
-      {atencao.length > 0 ? <Aviso titulo="⚡ Atenção nesta obra" itens={atencao} /> : null}
-
-      {[...porTipo.values()].map(({ tipo, linhas }) => {
+    <Tela titulo="Guia de instalação" subtitulo="Toque em cada passo quando terminar." voltar={() => voltarOu('/projeto/proposta')}>
+      {tipos.map(({ tipo, linhas }) => {
         const quantidade = linhas.reduce((soma, l) => soma + l.quantidade, 0);
-        const produtos = [
-          ...new Set(linhas.map((l) => (l.produto ? marcaModelo(l.produto) : 'a definir'))),
-        ];
-        const manual = linhas
-          .map((l) => l.produto?.fonte?.split(' | ')[0])
-          .find((url) => url?.startsWith('http'));
+        const produtos = [...new Set(linhas.map((l) => (l.produto ? marcaModelo(l.produto) : 'a definir')))];
+        const manual = linhas.map((l) => l.produto?.fonte?.split(' | ')[0]).find((url) => url?.startsWith('http'));
+        const passos = separarPassos(tipo.passos);
+        const prontos = passos.filter((_, i) => feitos[`${tipo.id}-${i}`]).length;
+        const estaAberto = abertoAgora === tipo.id;
         return (
-          <Cartao key={tipo.id}>
-            <View style={s.topo}>
-              <Ilustracao nome={linhas[0].ilustracao} tamanho={64} />
-              <View style={s.topoTextos}>
+          <View key={tipo.id} style={[s.cartao, estaAberto && s.cartaoAberto]}>
+            <Pressable
+              onPress={() => setAberto(estaAberto ? null : tipo.id)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: estaAberto }}
+              style={s.cabeca}>
+              <Ilustracao nome={linhas[0].ilustracao} tamanho={52} />
+              <View style={s.cabecaTextos}>
                 <Text style={s.nome} accessibilityRole="header">
                   {tipo.nome}
                 </Text>
-                <Text style={s.paraQue}>{tipo.paraQue}</Text>
+                <Text style={s.resumo}>
+                  {prontos} de {passos.length} passos. {quantidade} un., {produtos.join(', ')}
+                </Text>
               </View>
-            </View>
-            <Text style={s.nestaObra}>
-              Nesta obra: {quantidade} un. · {produtos.join(', ')}
-            </Text>
-            <Aviso titulo="Antes de começar" itens={[tipo.cuidados]} />
-            <View style={s.passos}>
-              {separarPassos(tipo.passos).map((passo, i) => (
-                <View key={passo} style={s.passo}>
-                  <View style={s.numero}>
-                    <Text style={s.numeroTexto}>{i + 1}</Text>
-                  </View>
-                  <Text style={s.passoTexto}>{passo}</Text>
+              <Text style={s.seta}>{estaAberto ? '−' : '+'}</Text>
+            </Pressable>
+
+            {estaAberto ? (
+              <View style={s.corpo}>
+                <View style={s.cuidados}>
+                  <Ilustracao nome={/neutro/i.test(tipo.cuidados) ? 'q_neutro' : 'q_quadro'} tamanho={30} />
+                  <Text style={s.cuidadosTexto}>{tipo.cuidados}</Text>
                 </View>
-              ))}
-            </View>
-            {manual ? (
-              <Botao variante="link" texto="Ver manual ou ficha do fabricante ↗" onPress={() => Linking.openURL(manual)} />
+                {passos.map((passo, i) => {
+                  const chave = `${tipo.id}-${i}`;
+                  const ok = !!feitos[chave];
+                  return (
+                    <Pressable
+                      key={chave}
+                      onPress={() => setFeitos({ ...feitos, [chave]: !ok })}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: ok }}
+                      style={[s.passo, ok && s.passoFeito]}>
+                      <View style={[s.bola, ok && s.bolaFeita]}>
+                        <Text style={s.bolaTexto}>{ok ? '✓' : i + 1}</Text>
+                      </View>
+                      <Text style={s.passoTexto}>{passo}</Text>
+                    </Pressable>
+                  );
+                })}
+                {manual ? <BotaoPequeno texto="Ver manual do fabricante ↗" onPress={() => Linking.openURL(manual)} /> : null}
+              </View>
             ) : null}
-          </Cartao>
+          </View>
         );
       })}
     </Tela>
@@ -90,21 +107,48 @@ export default function TelaInstalacao() {
 }
 
 const s = StyleSheet.create({
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  topoTextos: { flex: 1, gap: 2 },
-  nome: { fontSize: 21, fontWeight: '800', color: cores.texto },
-  paraQue: { fontSize: fonte.pequeno + 1, color: cores.textoSuave },
-  nestaObra: { fontSize: fonte.pequeno + 1, fontWeight: '700', color: cores.primaria },
-  passos: { gap: 12 },
-  passo: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  numero: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: cores.primaria,
-    alignItems: 'center',
-    justifyContent: 'center',
+  cartao: {
+    borderRadius: raio.cartao,
+    borderWidth: 2,
+    borderColor: cores.bordaVidro,
+    backgroundColor: cores.cartao,
+    overflow: 'hidden',
+    ...sombra,
   },
-  numeroTexto: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
-  passoTexto: { flex: 1, fontSize: fonte.texto, color: cores.texto, lineHeight: 26 },
+  cartaoAberto: { borderColor: cores.primaria },
+  cabeca: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  cabecaTextos: { flex: 1, gap: 3 },
+  nome: { fontSize: 16, fontWeight: '800', lineHeight: 20, color: cores.texto },
+  resumo: { fontSize: 13, fontWeight: '600', color: cores.textoSuave },
+  seta: { width: 24, fontSize: 24, fontWeight: '700', textAlign: 'center', color: cores.texto },
+  corpo: { paddingHorizontal: 14, paddingBottom: 14, gap: 8 },
+  cuidados: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: raio.campo,
+    borderWidth: 1,
+    borderColor: cores.atencaoBorda,
+    backgroundColor: cores.atencaoFundo,
+  },
+  cuidadosTexto: { flex: 1, fontSize: 14, lineHeight: 20, color: cores.atencaoCorpo },
+  passo: {
+    minHeight: 54,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: raio.campo,
+    borderWidth: 1,
+    borderColor: cores.bordaVidro,
+    backgroundColor: 'rgba(255, 255, 255, 0.75)',
+  },
+  passoFeito: { borderColor: cores.sucessoBorda, backgroundColor: cores.sucessoFundoPasso },
+  bola: { width: 30, height: 30, borderRadius: 15, backgroundColor: cores.primaria, alignItems: 'center', justifyContent: 'center' },
+  bolaFeita: { backgroundColor: cores.sucesso },
+  bolaTexto: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
+  passoTexto: { flex: 1, fontSize: 15, lineHeight: 21, color: cores.texto },
 });

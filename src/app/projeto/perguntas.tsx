@@ -1,7 +1,8 @@
 // Passo 4 — perguntas da instalação, uma por tela. Ao tocar numa resposta, avança sozinho.
+// Referência: docs/prototipo/4-perguntas.html
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Cartao } from '@/componentes/Blocos';
 import { BotaoOpcao } from '@/componentes/Botoes';
@@ -11,11 +12,15 @@ import { Carregando, Tela } from '@/componentes/Tela';
 import { useApp, useMarcarTela, type Respostas } from '@/estado/projeto';
 import { irPara, voltarOu } from '@/logica/navegar';
 import { opcaoSelecionada, perguntasDoProjeto, respondida, valorDaOpcao, type Opcao } from '@/logica/perguntas';
-import { cores, fonte } from '@/tema';
+import { cores, LARGURA_MAXIMA } from '@/tema';
+
+/** Largura máxima das perguntas e respostas no notebook. */
+const LARGURA_PERGUNTA = 560;
 
 export default function TelaPerguntas() {
   const { estado, dispatch } = useApp();
   const { q } = useLocalSearchParams<{ q?: string }>();
+  const { width } = useWindowDimensions();
   const avancando = useRef(false);
   const projeto = estado.projeto;
   const lista = projeto ? perguntasDoProjeto(projeto) : [];
@@ -30,9 +35,15 @@ export default function TelaPerguntas() {
   const selecionada = opcaoSelecionada(pergunta, atual);
   const ultimoComodo = Math.max(projeto.comodos.length - 1, 0);
 
+  // Faixa de desenhos: 48 px cada, encolhe se houver muitas perguntas no celular estreito.
+  const larguraFaixa = Math.min(width, LARGURA_MAXIMA + 32, LARGURA_PERGUNTA + 32) - 32 - 22;
+  const casa = Math.min(48, Math.floor((larguraFaixa - 6 * (lista.length - 1)) / lista.length));
+
+  const ir = (i: number) => router.setParams({ q: String(i) });
+
   const avancar = (respostas: Respostas) => {
     const proximas = perguntasDoProjeto({ ...projeto, respostas });
-    if (indice + 1 < proximas.length) router.setParams({ q: String(indice + 1) });
+    if (indice + 1 < proximas.length) ir(indice + 1);
     else irPara('/projeto/lista');
   };
 
@@ -52,20 +63,43 @@ export default function TelaPerguntas() {
   return (
     <Tela
       passo={4}
-      titulo={pergunta.titulo}
-      subtitulo={`Pergunta ${indice + 1} de ${lista.length}`}
       chaveRolagem={indice}
-      voltar={() =>
-        indice > 0 ? router.setParams({ q: String(indice - 1) }) : voltarOu(`/projeto/itens?c=${ultimoComodo}`)
-      }
+      voltar={() => (indice > 0 ? ir(indice - 1) : voltarOu(`/projeto/itens?c=${ultimoComodo}`))}
       continuar={() => avancar(projeto.respostas)}
       podeContinuar={respondida(projeto, pergunta)}
       motivo="Escolha uma resposta.">
-      <View style={s.topo}>
-        <Ilustracao nome={pergunta.ilustracao} tamanho={130} />
-        <Text style={s.ajuda}>{pergunta.ajuda}</Text>
+      <View style={[s.largura, s.faixa]}>
+        {lista.map((p, i) => {
+          const esta = i === indice;
+          const feita = respondida(projeto, p);
+          return (
+            <Pressable
+              key={p.chave}
+              onPress={() => ir(i)}
+              accessibilityRole="button"
+              accessibilityLabel={`Pergunta ${i + 1}`}
+              accessibilityState={{ selected: esta }}
+              style={[s.casa, { width: casa, height: casa }, esta && s.casaAtual]}>
+              <View style={{ opacity: esta || feita ? 1 : 0.55 }}>
+                <Ilustracao nome={p.ilustracao} tamanho={casa - 14} />
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
-      <View style={s.opcoes} accessibilityRole="radiogroup">
+
+      <Cartao estilo={[s.largura, s.pergunta]}>
+        <Ilustracao nome={pergunta.ilustracao} tamanho={120} />
+        <Text style={s.contagem}>
+          Pergunta {indice + 1} de {lista.length}
+        </Text>
+        <Text style={s.titulo} accessibilityRole="header">
+          {pergunta.titulo}
+        </Text>
+        <Text style={s.ajuda}>{pergunta.ajuda}</Text>
+      </Cartao>
+
+      <View style={[s.largura, s.opcoes]} accessibilityRole="radiogroup" accessibilityLabel={pergunta.titulo}>
         {pergunta.opcoes.map((opcao) => (
           <BotaoOpcao
             key={opcao.valor}
@@ -76,8 +110,9 @@ export default function TelaPerguntas() {
           />
         ))}
       </View>
+
       {pergunta.contador && typeof atual === 'number' && atual > 0 ? (
-        <Cartao estilo={s.quantas}>
+        <Cartao estilo={[s.largura, s.quantas]}>
           <Text style={s.quantasTexto}>Quantas tomadas?</Text>
           <Contador
             valor={atual}
@@ -92,9 +127,24 @@ export default function TelaPerguntas() {
 }
 
 const s = StyleSheet.create({
-  topo: { alignItems: 'center', gap: 12 },
-  ajuda: { fontSize: fonte.texto, color: cores.textoSuave, textAlign: 'center', lineHeight: 26, maxWidth: 560 },
-  opcoes: { gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  quantas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', maxWidth: 560, alignSelf: 'center', width: '100%' },
-  quantasTexto: { fontSize: 20, fontWeight: '800', color: cores.texto },
+  largura: { width: '100%', maxWidth: LARGURA_PERGUNTA, alignSelf: 'center' },
+  faixa: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 6,
+    padding: 10,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.55)',
+    borderWidth: 1,
+    borderColor: cores.bordaVidro,
+  },
+  casa: { borderRadius: 16, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  casaAtual: { borderColor: cores.primaria, backgroundColor: cores.cartaoSolido },
+  pergunta: { alignItems: 'center', gap: 12, paddingVertical: 22, paddingHorizontal: 18, flexGrow: 0 },
+  contagem: { fontSize: 14, fontWeight: '700', color: cores.textoSuave },
+  titulo: { fontSize: 24, fontWeight: '800', lineHeight: 30, color: cores.texto, textAlign: 'center' },
+  ajuda: { fontSize: 16, lineHeight: 24, color: cores.textoSuave, textAlign: 'center' },
+  opcoes: { gap: 10 },
+  quantas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', flexGrow: 0 },
+  quantasTexto: { fontSize: 18, fontWeight: '800', color: cores.texto },
 });
