@@ -11,8 +11,9 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { cores, fonte, LARGURA_MAXIMA } from '@/tema';
+import { cores, fonte, LARGURA_MAXIMA, manchas } from '@/tema';
 
 import { Botao } from './Botoes';
 
@@ -55,6 +56,7 @@ export function Tela({
 
   return (
     <SafeAreaView style={s.raiz} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoVidro />
       <ScrollView ref={rolagem} contentContainerStyle={s.rolagem} keyboardShouldPersistTaps="handled">
         <View style={s.miolo}>
           {passo ? <Progresso passo={passo} /> : null}
@@ -113,9 +115,38 @@ function Progresso({ passo }: { passo: number }) {
   );
 }
 
+/** Fundo claro com três manchas de cor (rosa, azul e lilás), atrás de todo o conteúdo. */
+export function FundoVidro() {
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <Defs>
+          <RadialGradient id="mancha1" cx="15" cy="8" r="55" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={manchas.rosa} stopOpacity="1" />
+            <Stop offset="1" stopColor={manchas.rosa} stopOpacity="0" />
+          </RadialGradient>
+          <RadialGradient id="mancha2" cx="92" cy="32" r="60" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={manchas.azul} stopOpacity="1" />
+            <Stop offset="1" stopColor={manchas.azul} stopOpacity="0" />
+          </RadialGradient>
+          <RadialGradient id="mancha3" cx="30" cy="98" r="65" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={manchas.lilas} stopOpacity="1" />
+            <Stop offset="1" stopColor={manchas.lilas} stopOpacity="0" />
+          </RadialGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100" height="100" fill={cores.fundo} />
+        <Rect x="0" y="0" width="100" height="100" fill="url(#mancha1)" />
+        <Rect x="0" y="0" width="100" height="100" fill="url(#mancha2)" />
+        <Rect x="0" y="0" width="100" height="100" fill="url(#mancha3)" />
+      </Svg>
+    </View>
+  );
+}
+
 export function Carregando() {
   return (
     <View style={[s.raiz, s.centro]}>
+      <FundoVidro />
       <ActivityIndicator size="large" color={cores.primaria} />
     </View>
   );
@@ -131,9 +162,9 @@ const s = StyleSheet.create({
   subtitulo: { fontSize: fonte.subtitulo, color: cores.textoSuave, marginTop: 6, lineHeight: 25 },
   conteudo: { marginTop: 20, gap: 16 },
   barra: {
-    backgroundColor: cores.cartao,
+    backgroundColor: 'rgba(255, 255, 255, 0.55)',
     borderTopWidth: 1,
-    borderTopColor: cores.borda,
+    borderTopColor: cores.bordaVidro,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
@@ -143,10 +174,10 @@ const s = StyleSheet.create({
   voltar: { flex: 1 },
   continuar: { flex: 2 },
   progresso: { gap: 8 },
-  progressoTexto: { fontSize: fonte.pequeno, fontWeight: '700', color: cores.primaria },
+  progressoTexto: { fontSize: fonte.pequeno, fontWeight: '700', color: cores.textoSuave },
   segmentos: { flexDirection: 'row', gap: 6 },
   segmento: { flex: 1, gap: 4 },
-  barrinha: { height: 8, borderRadius: 4, backgroundColor: cores.borda },
+  barrinha: { height: 6, borderRadius: 3, backgroundColor: 'rgba(31, 27, 46, 0.12)' },
   barrinhaFeita: { backgroundColor: cores.primaria },
   nomePasso: { fontSize: 13, color: cores.textoSuave, textAlign: 'center' },
   nomePassoAtual: { color: cores.primaria, fontWeight: '700' },

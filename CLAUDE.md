@@ -29,7 +29,8 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 ## Regras de tela (não quebrar)
 
 - Uma pergunta por tela. Botões grandes (mínimo 60 px), sempre com desenho e texto.
-- Um só padrão de linha: `[desenho] Nome  [ − ] 2 [ + ]`.
+- Cômodos e itens em blocos: desenho em cima, nome embaixo e `[ − ] 2 [ + ]` no pé (2 colunas no celular, 3 no notebook).
+- Visual "vidro": fundo pastel claro, cartões brancos meio transparentes, botão principal escuro. Cores e medidas só em `src/tema.ts`.
 - Nada de digitar no levantamento; só no passo 6 (nomes, telefones, valores).
 - Barra fixa embaixo com "← Voltar" e "Continuar →".
 - Palavras de eletricista, não de informática ("teclas do interruptor", "fio neutro", "127 V (110)").
@@ -71,7 +72,7 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
   - GitHub Pages: o endereço-base vem da variável `BASE_URL` (ver `app.config.ts` e `.github/workflows/pages.yml`).
 - Armazenamento local: `@react-native-async-storage/async-storage`.
 - PDF: no navegador abre a janela de impressão (`src/logica/pdf.web.ts`); no celular usa expo-print + expo-sharing (`src/logica/pdf.ts`).
-- Desenhos: SVG em `design/ilustracoes/svg/`, convertidos em `src/dados/ilustracoes.ts`. No navegador viram imagem (`Ilustracao.web.tsx`); no celular, react-native-svg (`Ilustracao.tsx`).
+- Desenhos (07/12/2026): mistura de Fluent Emoji 3D (MIT), Noto Emoji (Apache 2.0) e desenhos próprios no mesmo estilo; licenças em `design/ilustracoes/LICENCAS.md`. SVG em `design/ilustracoes/svg/`, convertidos em `src/dados/ilustracoes.ts`. No navegador viram imagem (`Ilustracao.web.tsx`); no celular, react-native-svg (`Ilustracao.tsx`).
 - Planilha lida com `read-excel-file` (o exceljs falha com planilhas que têm imagens). Para gravar na planilha, editar o XML da aba: openpyxl/exceljs apagam os desenhos.
 - Banco: **Supabase** (PostgreSQL + Auth), projeto `ajuda-automacao-sp` (ref `wobnvnsmzwwcwmdrntkp`, região São Paulo). Estrutura em `supabase/migrations/`; carga do catálogo em `supabase/seed/catalogo.sql` (gerada por `npm run dados`).
 - Catálogo: skill `atualizar-catalogo` (`.claude/skills/`), revisão mensal por tarefa agendada, relatórios em `relatorios/`.

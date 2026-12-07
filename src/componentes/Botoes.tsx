@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { cores, fonte, TOQUE_MINIMO } from '@/tema';
+import { cores, fonte, raio, sombra, TOQUE_MINIMO } from '@/tema';
 
 type Variante = 'primario' | 'secundario' | 'whatsapp' | 'link';
 
@@ -12,8 +12,8 @@ const FUNDO: Record<Variante, string> = {
 };
 const FUNDO_PRESSIONADO: Record<Variante, string> = {
   primario: cores.primariaPressionada,
-  secundario: cores.primariaClara,
-  whatsapp: '#17803F',
+  secundario: cores.cartaoSolido,
+  whatsapp: '#116A32',
   link: cores.primariaClara,
 };
 const COR_TEXTO: Record<Variante, string> = {
@@ -24,7 +24,7 @@ const COR_TEXTO: Record<Variante, string> = {
 };
 const BORDA: Record<Variante, string> = {
   primario: cores.primaria,
-  secundario: cores.primaria,
+  secundario: cores.bordaVidro,
   whatsapp: cores.whatsapp,
   link: 'transparent',
 };
@@ -51,6 +51,7 @@ export function Botao({ texto, onPress, variante = 'primario', desabilitado, det
       onPress={onPress}
       style={({ pressed }) => [
         s.botao,
+        variante === 'secundario' && sombra,
         { backgroundColor: pressed ? FUNDO_PRESSIONADO[variante] : FUNDO[variante], borderColor: BORDA[variante] },
         desabilitado && s.desabilitado,
         compacto && s.botaoCompacto,
@@ -101,8 +102,8 @@ export function BotaoOpcao({ texto, detalhe, selecionado, onPress, desabilitado 
 const s = StyleSheet.create({
   botao: {
     minHeight: TOQUE_MINIMO,
-    borderRadius: 14,
-    borderWidth: 2,
+    borderRadius: raio.botao,
+    borderWidth: 1,
     paddingHorizontal: 20,
     paddingVertical: 10,
     alignItems: 'center',
@@ -119,24 +120,25 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     backgroundColor: cores.cartao,
-    borderRadius: 14,
+    borderRadius: raio.item,
     borderWidth: 2,
-    borderColor: cores.borda,
+    borderColor: cores.bordaVidro,
     paddingHorizontal: 18,
     paddingVertical: 12,
+    ...sombra,
   },
   opcaoSelecionada: { borderColor: cores.primaria, backgroundColor: cores.primariaClara },
-  opcaoPressionada: { backgroundColor: cores.infoFundo },
+  opcaoPressionada: { backgroundColor: cores.cartaoSolido },
   opcaoDesabilitada: { opacity: 0.5 },
   marca: {
     width: 30,
     height: 30,
     borderRadius: 15,
     borderWidth: 2,
-    borderColor: cores.borda,
+    borderColor: cores.primaria,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: cores.cartao,
+    backgroundColor: cores.cartaoSolido,
   },
   marcaSelecionada: { backgroundColor: cores.primaria, borderColor: cores.primaria },
   check: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },

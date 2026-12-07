@@ -1,7 +1,7 @@
 // Passo 2 — quais cômodos e quantos de cada.
 import { Redirect } from 'expo-router';
 
-import { Aviso, Grade } from '@/componentes/Blocos';
+import { Aviso, GradeBlocos } from '@/componentes/Blocos';
 import { LinhaContador } from '@/componentes/Contador';
 import { Carregando, Tela } from '@/componentes/Tela';
 import { catalogo } from '@/dados/catalogo';
@@ -28,7 +28,7 @@ export default function TelaComodos() {
       continuar={() => irPara('/projeto/itens?c=0')}
       podeContinuar={total > 0}
       motivo="Adicione pelo menos 1 cômodo.">
-      <Grade>
+      <GradeBlocos>
         {catalogo.comodos.map((c) => (
           <LinhaContador
             key={c.id}
@@ -38,7 +38,7 @@ export default function TelaComodos() {
             onMudar={(quantidade) => dispatch({ tipo: 'contagemComodo', comodo: c.id, quantidade })}
           />
         ))}
-      </Grade>
+      </GradeBlocos>
       <Aviso
         nivel={total > 0 ? 'sucesso' : 'info'}
         titulo={total > 0 ? `Total: ${total} ${total === 1 ? 'cômodo' : 'cômodos'}` : 'Nenhum cômodo ainda'}

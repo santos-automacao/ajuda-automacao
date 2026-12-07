@@ -9,7 +9,7 @@ import { catalogo } from '@/dados/catalogo';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { useApp, useMarcarTela } from '@/estado/projeto';
 import { irPara, voltarOu } from '@/logica/navegar';
-import { cores, sombra } from '@/tema';
+import { cores, raio, sombra } from '@/tema';
 
 export default function TelaImovel() {
   const { estado, dispatch } = useApp();
@@ -71,16 +71,16 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 16,
     backgroundColor: cores.cartao,
-    borderRadius: 18,
+    borderRadius: raio.cartao,
     borderWidth: 2,
-    borderColor: cores.borda,
-    padding: 14,
+    borderColor: cores.bordaVidro,
+    padding: 16,
     minHeight: 124,
     ...sombra,
   },
   selecionado: { borderColor: cores.primaria, backgroundColor: cores.primariaClara },
-  pressionado: { backgroundColor: cores.infoFundo },
-  inativo: { opacity: 0.55 },
+  pressionado: { backgroundColor: cores.cartaoSolido },
+  inativo: { opacity: 0.7 },
   textos: { flex: 1, gap: 6 },
   nome: { fontSize: 24, fontWeight: '800', color: cores.texto },
   detalhe: { fontSize: 16, color: cores.textoSuave },

@@ -3,7 +3,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { Aviso, Grade } from '@/componentes/Blocos';
+import { Aviso, GradeBlocos } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
 import { LinhaContador } from '@/componentes/Contador';
 import { Ilustracao } from '@/componentes/Ilustracao';
@@ -65,7 +65,7 @@ export default function TelaItens() {
 
       <Aviso nivel="info" itens={['Luz: conte as teclas do interruptor, não as lâmpadas. 5 lâmpadas na mesma tecla = 1.']} />
 
-      <Grade>
+      <GradeBlocos>
         {catalogo.itens.map((item) => (
           <LinhaContador
             key={item.id}
@@ -76,7 +76,7 @@ export default function TelaItens() {
             onMudar={(quantidade) => dispatch({ tipo: 'itemComodo', uid: comodo.uid, item: item.id, quantidade })}
           />
         ))}
-      </Grade>
+      </GradeBlocos>
 
       {irmaos.length > 0 ? (
         copiadoEm === indice ? (
@@ -107,19 +107,19 @@ const s = StyleSheet.create({
     minHeight: 52,
     borderRadius: 26,
     borderWidth: 2,
-    borderColor: cores.borda,
+    borderColor: cores.bordaVidro,
     backgroundColor: cores.cartao,
   },
-  chipAtual: { borderColor: cores.primaria, backgroundColor: cores.primariaClara },
+  chipAtual: { borderColor: cores.primaria, backgroundColor: cores.primaria },
   chipTexto: { fontSize: 16, fontWeight: '600', color: cores.texto },
-  chipTextoAtual: { color: cores.primaria, fontWeight: '800' },
+  chipTextoAtual: { color: '#FFFFFF', fontWeight: '800' },
   chipConta: {
     minWidth: 26,
     textAlign: 'center',
     fontSize: 14,
     fontWeight: '800',
-    color: '#FFFFFF',
-    backgroundColor: cores.primaria,
+    color: cores.texto,
+    backgroundColor: cores.destaque,
     borderRadius: 13,
     paddingHorizontal: 6,
     paddingVertical: 2,

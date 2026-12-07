@@ -3,7 +3,7 @@ import { Children, isValidElement, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { formatarNumero, lerReais } from '@/logica/dinheiro';
-import { cores, fonte, LARGURA_DUAS_COLUNAS, sombra, TOQUE_MINIMO } from '@/tema';
+import { cores, fonte, LARGURA_DUAS_COLUNAS, raio, sombra, TOQUE_MINIMO } from '@/tema';
 
 /** Uma coluna no celular, duas no notebook. */
 export function Grade({ children }: { children: ReactNode }) {
@@ -13,6 +13,24 @@ export function Grade({ children }: { children: ReactNode }) {
     <View style={s.grade}>
       {Children.toArray(children).map((filho, i) => (
         <View key={isValidElement(filho) && filho.key !== null ? filho.key : i} style={duasColunas ? s.metade : s.inteira}>
+          {filho}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/**
+ * Blocos lado a lado (cômodos e itens): 2 colunas no celular, 3 no tablet e notebook.
+ * A sobra da última linha fica à esquerda, sem esticar o bloco.
+ */
+export function GradeBlocos({ children }: { children: ReactNode }) {
+  const { width } = useWindowDimensions();
+  const largura = width >= 600 ? '32%' : '48.5%';
+  return (
+    <View style={s.gradeBlocos}>
+      {Children.toArray(children).map((filho, i) => (
+        <View key={isValidElement(filho) && filho.key !== null ? filho.key : i} style={{ width: largura }}>
           {filho}
         </View>
       ))}
@@ -115,20 +133,21 @@ export function CampoValor({ valor, onMudar, rotulo }: { valor: number | null; o
 
 const s = StyleSheet.create({
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  gradeBlocos: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   metade: { flexBasis: '48%', flexGrow: 1 },
   inteira: { width: '100%' },
   cartao: {
     backgroundColor: cores.cartao,
-    borderRadius: 16,
+    borderRadius: raio.cartao,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.bordaVidro,
     padding: 16,
     gap: 12,
     flexGrow: 1,
     ...sombra,
   },
   tituloSecao: { fontSize: 22, fontWeight: '800', color: cores.texto, marginTop: 8 },
-  aviso: { borderRadius: 14, borderWidth: 2, padding: 16, gap: 8 },
+  aviso: { borderRadius: raio.item, borderWidth: 2, padding: 16, gap: 8 },
   atencao: { backgroundColor: cores.atencaoFundo, borderColor: cores.atencaoBorda },
   info: { backgroundColor: cores.infoFundo, borderColor: cores.infoBorda },
   sucesso: { backgroundColor: cores.sucessoClaro, borderColor: '#9BD3AE' },
@@ -136,7 +155,7 @@ const s = StyleSheet.create({
   avisoLinha: { flexDirection: 'row', gap: 8 },
   avisoMarcador: { fontSize: fonte.texto, color: cores.texto, lineHeight: 25 },
   avisoTexto: { flex: 1, fontSize: fonte.texto - 1, color: cores.texto, lineHeight: 25 },
-  selo: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, alignSelf: 'flex-start' },
+  selo: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, borderWidth: 1, alignSelf: 'flex-start' },
   seloAtencao: { backgroundColor: cores.atencaoFundo, borderColor: cores.atencaoBorda },
   seloSucesso: { backgroundColor: cores.sucessoClaro, borderColor: '#9BD3AE' },
   seloInfo: { backgroundColor: cores.infoFundo, borderColor: cores.infoBorda },
@@ -147,11 +166,11 @@ const s = StyleSheet.create({
     minHeight: TOQUE_MINIMO,
     borderWidth: 2,
     borderColor: cores.borda,
-    borderRadius: 12,
+    borderRadius: raio.campo,
     paddingHorizontal: 14,
     fontSize: 20,
     color: cores.texto,
-    backgroundColor: cores.cartao,
+    backgroundColor: cores.cartaoSolido,
   },
   valorCaixa: {
     flexDirection: 'row',
@@ -159,8 +178,8 @@ const s = StyleSheet.create({
     minHeight: 56,
     borderWidth: 2,
     borderColor: cores.borda,
-    borderRadius: 12,
-    backgroundColor: cores.cartao,
+    borderRadius: raio.campo,
+    backgroundColor: cores.cartaoSolido,
     paddingLeft: 12,
     width: 150,
   },

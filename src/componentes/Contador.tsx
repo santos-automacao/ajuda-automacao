@@ -1,8 +1,9 @@
-// O padrão de linha usado no app inteiro:  [desenho]  Nome      [ − ]  2  [ + ]
+// Contador − / + e o bloco de contagem usado em Cômodos e Itens:
+//   [desenho] / Nome / [ − ] 2 [ + ]
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { NomeIlustracao } from '@/dados/ilustracoes';
-import { cores, fonte, LARGURA_DUAS_COLUNAS, sombra } from '@/tema';
+import { cores, raio, sombra } from '@/tema';
 
 import { Ilustracao } from './Ilustracao';
 
@@ -12,11 +13,13 @@ interface ContadorProps {
   rotulo: string;
   minimo?: number;
   maximo?: number;
+  /** Botões um pouco menores, para caber no bloco de 2 colunas do celular. */
+  compacto?: boolean;
 }
 
-export function Contador({ valor, onMudar, rotulo, minimo = 0, maximo = 50 }: ContadorProps) {
+export function Contador({ valor, onMudar, rotulo, minimo = 0, maximo = 50, compacto }: ContadorProps) {
   const { width } = useWindowDimensions();
-  const tamanho = width < 400 ? 52 : 56;
+  const tamanho = compacto ? 48 : width < 400 ? 52 : 56;
   return (
     <View style={s.contador}>
       <BotaoRedondo
@@ -80,53 +83,57 @@ interface LinhaProps {
   onMudar: (valor: number) => void;
 }
 
+/**
+ * Bloco de contagem (cômodos e itens): desenho em cima, nome embaixo e o − / +
+ * no pé do cartão. Fica em grade de 2 colunas no celular (ver GradeBlocos).
+ */
 export function LinhaContador({ ilustracao, nome, detalhe, valor, onMudar }: LinhaProps) {
   const { width } = useWindowDimensions();
   const estreito = width < 400;
-  // Celular e notebook em duas colunas: o cartão é estreito, então o − / + desce
-  // para baixo do nome (assim "Ar-condicionado" não quebra no meio).
-  const empilhado = width < 600 || width >= LARGURA_DUAS_COLUNAS;
-  const contador = <Contador valor={valor} onMudar={onMudar} rotulo={nome} />;
   return (
-    <View style={[s.linha, empilhado && s.linhaEmpilhada, valor > 0 && s.linhaAtiva]}>
-      <Ilustracao nome={ilustracao} tamanho={estreito ? 56 : 64} />
-      <View style={s.textos}>
-        <Text style={[s.nome, estreito && s.nomeEstreito]}>{nome}</Text>
-        {detalhe ? <Text style={s.detalhe}>{detalhe}</Text> : null}
-        {empilhado ? <View style={s.contadorEmbaixo}>{contador}</View> : null}
+    <View style={[s.bloco, valor > 0 && s.blocoAtivo]}>
+      <Ilustracao nome={ilustracao} tamanho={estreito ? 60 : 68} />
+      <Text style={[s.nome, estreito && s.nomeEstreito]} numberOfLines={2}>
+        {nome}
+      </Text>
+      {detalhe ? (
+        <Text style={s.detalhe} numberOfLines={2}>
+          {detalhe}
+        </Text>
+      ) : null}
+      <View style={s.contadorEmbaixo}>
+        <Contador valor={valor} onMudar={onMudar} rotulo={nome} compacto={estreito} />
       </View>
-      {empilhado ? null : contador}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  contador: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  valor: { minWidth: 40, textAlign: 'center', fontSize: 26, fontWeight: '800', color: cores.texto },
+  contador: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  valor: { minWidth: 36, textAlign: 'center', fontSize: 26, fontWeight: '800', color: cores.texto },
   redondo: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   redondoPrincipal: { backgroundColor: cores.primaria, borderColor: cores.primaria },
   redondoPrincipalPressionado: { backgroundColor: cores.primariaPressionada },
-  redondoSecundario: { backgroundColor: cores.cartao, borderColor: cores.primaria },
-  redondoSecundarioPressionado: { backgroundColor: cores.primariaClara },
-  redondoDesabilitado: { backgroundColor: cores.fundo, borderColor: cores.borda },
+  redondoSecundario: { backgroundColor: cores.cartaoSolido, borderColor: cores.borda },
+  redondoSecundarioPressionado: { backgroundColor: cores.fundo },
+  redondoDesabilitado: { backgroundColor: 'rgba(255, 255, 255, 0.5)', borderColor: cores.borda },
   simbolo: { fontSize: 30, fontWeight: '700', lineHeight: 34 },
-  linha: {
-    flexDirection: 'row',
+  bloco: {
     alignItems: 'center',
-    gap: 12,
+    gap: 6,
     backgroundColor: cores.cartao,
-    borderRadius: 16,
+    borderRadius: raio.item,
     borderWidth: 2,
-    borderColor: cores.borda,
-    padding: 12,
+    borderColor: cores.bordaVidro,
+    paddingHorizontal: 8,
+    paddingTop: 14,
+    paddingBottom: 12,
     flexGrow: 1,
     ...sombra,
   },
-  linhaEmpilhada: { alignItems: 'flex-start' },
-  contadorEmbaixo: { alignSelf: 'flex-end', marginTop: 8 },
-  linhaAtiva: { borderColor: cores.primaria, backgroundColor: cores.primariaClara },
-  textos: { flex: 1, minWidth: 0 },
-  nome: { fontSize: 20, fontWeight: '800', color: cores.texto },
-  nomeEstreito: { fontSize: 18 },
-  detalhe: { fontSize: fonte.pequeno, color: cores.textoSuave, marginTop: 2 },
+  blocoAtivo: { borderColor: cores.primaria, backgroundColor: cores.cartaoSolido },
+  contadorEmbaixo: { marginTop: 'auto', paddingTop: 4 },
+  nome: { fontSize: 18, fontWeight: '800', color: cores.texto, textAlign: 'center', minHeight: 46, lineHeight: 23, textAlignVertical: 'center' },
+  nomeEstreito: { fontSize: 17, lineHeight: 22, minHeight: 44 },
+  detalhe: { fontSize: 14, color: cores.textoSuave, textAlign: 'center', lineHeight: 19, minHeight: 38 },
 });

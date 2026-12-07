@@ -73,3 +73,15 @@ Registro das conversas de planejamento, para continuar o projeto em qualquer com
   - A coluna Status da planilha (Verificado / A verificar / Inativo = fora de linha) continua igual. O `stareg` só diz se aquele registro é o atual.
   - O app baixa só os registros `A`. `itens_projeto` guarda `produto_id` (registro exato) + `produto_codigo`. O "mais escolhidos" soma pelo código.
   - Falta para a etapa 3: o app saber o id do registro de cada produto do orçamento.
+
+## 07/12/2026 — Visual novo ("vidro") e desenhos novos
+
+- **Protótipo de telas:** feito no Claude (canvas de design), sem mexer no código. O dono escolheu tudo pelo protótipo antes de programar.
+- **Visual:** fundo claro em tons pastel (rosa, azul, lilás), cartões brancos meio transparentes ("vidro"), botão principal escuro e arredondado, botão secundário de vidro. O tema escuro com amarelo foi testado e descartado.
+- **Desenhos:** os desenhos antigos pareciam "de criança". Os novos misturam dois estilos, escolhidos item por item:
+  - **3D (Fluent Emoji 3D, Microsoft, licença MIT):** casa, apartamento, comércio, TV, Wi-Fi, assistente de voz, tensão.
+  - **Emoji (Noto Emoji, Google, licença Apache 2.0):** sala, quarto, cozinha, banheiro, garagem, área externa, varanda, escritório, entrada, luz, tomada.
+  - **Desenhados para o app, no mesmo estilo:** máquina de lavar (área de serviço), portão, cortina com janela e setas de fechar, ar-condicionado split, câmera de segurança (estilo emoji); fechadura digital de porta, sensor de presença, fio neutro (fase, neutro azul com "N", terra), quadro de disjuntores com DR, tomada de uso específico (TUE) 20 A no padrão brasileiro (estilo 3D).
+  - Os desenhos 3D são imagens PNG dentro do SVG (o Fluent 3D não existe em vetor). Licenças em `design/ilustracoes/LICENCAS.md`.
+  - Os emojis do WhatsApp não podem ser usados (são da Meta).
+- **Cômodos e itens em blocos:** a regra "um só padrão de linha" mudou. Agora é um bloco com o desenho em cima, o nome embaixo e o − / + no pé, em 2 colunas no celular e 3 no notebook. Motivo: nomes longos ("Ar-condicionado", "Área de serviço") cabem sem quebrar e a tela fica parecida com os apps que o eletricista já usa.
