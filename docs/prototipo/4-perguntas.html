@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Exemplo: Perguntas da instalação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+.rolar::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:#1F1B2E;background:radial-gradient(circle at 15% 8%, #F6D5F0 0, transparent 45%), radial-gradient(circle at 92% 30%, #CFE0FF 0, transparent 50%), radial-gradient(circle at 30% 98%, #DCD3FF 0, transparent 55%), #F4EEFB;display:flex;flex-direction:column">
+  <header style="padding:22px 20px 8px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#F2B700" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg>Ajuda Automação</span>
+      <span style="font-size:14px;font-weight:700;color:#5E5975">Passo 4 de 6</span>
+    </div>
+    <div style="display:flex;gap:5px" aria-hidden="true"><span style="flex:1;height:6px;border-radius:3px;background:#1F1B2E"></span><span style="flex:1;height:6px;border-radius:3px;background:#1F1B2E"></span><span style="flex:1;height:6px;border-radius:3px;background:#1F1B2E"></span><span style="flex:1;height:6px;border-radius:3px;background:#1F1B2E"></span><span style="flex:1;height:6px;border-radius:3px;background:rgba(31,27,46,0.12)"></span><span style="flex:1;height:6px;border-radius:3px;background:rgba(31,27,46,0.12)"></span></div>
+  </header>
+  <main class="rolar" style="flex:1;overflow-y:auto;padding:14px 16px 20px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;gap:6px;padding:10px;border-radius:22px;background:rgba(255,255,255,0.55);border:1px solid #FFFFFF">
+      <sc-for list="{{passos}}" as="p" hint-placeholder-count="6">
+        <button type="button" onClick="{{p.ir}}" aria-label="Pergunta {{p.num}}" style="width:48px;height:48px;border-radius:16px;border:2px solid {{p.borda}};background:{{p.fundo}};padding:4px;display:flex;align-items:center;justify-content:center">
+          <img src="{{p.img}}" alt="" style="width:34px;height:34px;object-fit:contain;opacity:{{p.op}}">
+        </button>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 18px;border-radius:24px;background:rgba(255,255,255,0.72);border:1px solid #FFFFFF;box-shadow:0 8px 24px rgba(90,60,150,0.10)">
+      <img src="{{img}}" alt="" style="width:120px;height:120px;object-fit:contain">
+      <span style="font-size:14px;font-weight:700;color:#5E5975">Pergunta {{num}} de 6</span>
+      <h1 style="margin:0;font-size:24px;font-weight:800;line-height:1.25;text-align:center">{{titulo}}</h1>
+      <p style="margin:0;font-size:16px;line-height:1.5;color:#5E5975;text-align:center">{{ajuda}}</p>
+    </div>
+    <div role="radiogroup" aria-label="{{titulo}}" style="display:flex;flex-direction:column;gap:10px">
+      <sc-for list="{{opcoes}}" as="o" hint-placeholder-count="3">
+        <button type="button" role="radio" aria-checked="{{o.marcado}}" onClick="{{o.escolher}}" style="min-height:62px;display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:20px;border:2px solid {{o.borda}};background:{{o.fundo}};color:#1F1B2E;text-align:left;font-size:18px;font-weight:700">
+          <span style="width:28px;height:28px;flex:none;border-radius:14px;border:2px solid #1F1B2E;background:{{o.marca}}"></span>
+          {{o.texto}}
+        </button>
+      </sc-for>
+    </div>
+  </main>
+  <nav style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px 24px"><a href="3-itens.html" style="min-height:58px;display:flex;align-items:center;padding:0 22px;border-radius:29px;border:1px solid #FFFFFF;background:rgba(255,255,255,0.72);color:#1F1B2E;font-size:17px;font-weight:700;text-decoration:none">Voltar</a><a href="5-equipamentos.html" style="min-height:60px;display:flex;align-items:center;padding:0 34px;border-radius:30px;background:#1F1B2E;color:#FFFFFF;font-size:18px;font-weight:800;text-decoration:none">Continuar</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: 1, r: { 0: 0 } };
+  }
+  renderVals() {
+    const P = [["desenho:q_tensao", "Qual a tensão da casa?", "O app só mostra aparelhos que funcionam nessa tensão.", ["127 V (110)", "220 V", "Tem as duas"]], ["desenho:q_neutro", "Tem fio neutro nas caixas dos interruptores?", "A maioria dos interruptores inteligentes precisa do neutro na caixa 4x2.", ["Sim", "Não", "Não sei"]], ["desenho:q_wifi", "O Wi-Fi chega em todos os cômodos?", "Os aparelhos usam Wi-Fi de 2,4 GHz. Teste com o celular em cada cômodo.", ["Sim", "Não", "Não sei"]], ["desenho:q_assistente", "Qual assistente de voz o cliente usa?", "É por ele que o cliente controla tudo num app só.", ["Alexa", "Google", "Nenhum ainda"]], ["desenho:q_forno", "Alguma tomada vai ligar aparelho forte?", "Forno, cooktop, aquecedor. Acima de 10 A precisa de tomada de uso específico (TUE) de 20 A com circuito exclusivo.", ["Não", "Sim"]], ["desenho:q_quadro", "Tem espaço livre no quadro de disjuntores?", "Este projeto precisa de disjuntor novo.", ["Sim", "Não", "Não sei"]]];
+    const { q, r } = this.state;
+    const [img, titulo, ajuda, ops] = P[q];
+    const passos = P.map((p, i) => ({ img: p[0], num: i + 1, ir: () => this.setState({ q: i }),
+      borda: i === q ? '#1F1B2E' : 'transparent', fundo: i === q ? '#FFFFFF' : 'transparent', op: i === q || r[i] !== undefined ? '1' : '0.55' }));
+    const opcoes = ops.map((texto, j) => {
+      const on = r[q] === j;
+      return { texto, marcado: on ? 'true' : 'false', borda: on ? '#1F1B2E' : '#FFFFFF', fundo: on ? '#FFFFFF' : 'rgba(255,255,255,0.6)', marca: on ? '#1F1B2E' : 'transparent',
+        escolher: () => { this.setState({ r: { ...this.state.r, [q]: j } }); if (q < P.length - 1) setTimeout(() => this.setState({ q: q + 1 }), 350); } };
+    });
+    return { passos, img, titulo, ajuda, opcoes, num: q + 1 };
+  }
+}
+</script>
+</body>
+</html>

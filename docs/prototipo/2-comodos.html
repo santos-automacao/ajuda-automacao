@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Exemplo: Cômodos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+.rolar::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:#1F1B2E;background:radial-gradient(circle at 15% 8%, #F6D5F0 0, transparent 45%), radial-gradient(circle at 92% 30%, #CFE0FF 0, transparent 50%), radial-gradient(circle at 30% 98%, #DCD3FF 0, transparent 55%), #F4EEFB;display:flex;flex-direction:column">
+  <header style="padding:22px 20px 8px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#F2B700" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg>Ajuda Automação</span>
+      <span style="font-size:14px;font-weight:700;color:#5E5975">Passo 2 de 6</span>
+    </div>
+    <div style="display:flex;gap:5px" aria-hidden="true"><span style="flex:1;height:6px;border-radius:3px;background:#1F1B2E"></span><span style="flex:1;height:6px;border-radius:3px;background:#1F1B2E"></span><span style="flex:1;height:6px;border-radius:3px;background:rgba(31,27,46,0.12)"></span><span style="flex:1;height:6px;border-radius:3px;background:rgba(31,27,46,0.12)"></span><span style="flex:1;height:6px;border-radius:3px;background:rgba(31,27,46,0.12)"></span><span style="flex:1;height:6px;border-radius:3px;background:rgba(31,27,46,0.12)"></span></div>
+  </header>
+  <main class="rolar" style="flex:1;overflow-y:auto;padding:14px 16px 20px;display:flex;flex-direction:column;gap:14px">
+    <div style="padding:0 4px">
+      <h1 style="margin:0;font-size:26px;font-weight:800;line-height:1.2">Quais cômodos vão ter automação?</h1>
+      <p style="margin:6px 0 0;font-size:16px;line-height:1.45;color:#5E5975">Use − e + para dizer quantos de cada.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+      <sc-for list="{{lista}}" as="c" hint-placeholder-count="10">
+        <div style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:22px;border:2px solid {{c.borda}};background:{{c.fundo}};box-shadow:0 6px 18px rgba(90,60,150,0.08)">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+            <img src="{{c.img}}" alt="" style="width:58px;height:58px;object-fit:contain">
+            <span style="min-height:40px;display:flex;align-items:center;font-size:16px;font-weight:800;line-height:1.2">{{c.nome}}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <button type="button" aria-label="Diminuir {{c.nome}}" onClick="{{c.menos}}" style="width:46px;height:46px;border-radius:23px;border:1px solid rgba(31,27,46,0.15);background:rgba(255,255,255,0.8);color:#1F1B2E;font-size:24px;font-weight:700;line-height:1;padding:0">−</button>
+            <span style="font-size:22px;font-weight:800">{{c.n}}</span>
+            <button type="button" aria-label="Aumentar {{c.nome}}" onClick="{{c.mais}}" style="width:46px;height:46px;border-radius:23px;border:none;background:#1F1B2E;color:#FFFFFF;font-size:24px;font-weight:700;line-height:1;padding:0">+</button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-radius:24px;background:rgba(255,255,255,0.72);border:1px solid #FFFFFF;box-shadow:0 8px 24px rgba(90,60,150,0.10)">
+      <span style="font-size:16px;font-weight:700;color:#5E5975">Total</span>
+      <span style="font-size:18px;font-weight:800">{{total}} cômodos</span>
+    </div>
+  </main>
+  <nav style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px 24px"><a href="1-imovel.html" style="min-height:58px;display:flex;align-items:center;padding:0 22px;border-radius:29px;border:1px solid #FFFFFF;background:rgba(255,255,255,0.72);color:#1F1B2E;font-size:17px;font-weight:700;text-decoration:none">Voltar</a><a href="3-itens.html" style="min-height:60px;display:flex;align-items:center;padding:0 34px;border-radius:30px;background:#1F1B2E;color:#FFFFFF;font-size:18px;font-weight:800;text-decoration:none">Continuar</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { n: {"sala": 1, "quarto": 2, "cozinha": 1, "area_servico": 1} };
+  }
+  renderVals() {
+    const L = [["sala", "Sala", "desenho:comodo_sala"], ["quarto", "Quarto", "desenho:comodo_quarto"], ["cozinha", "Cozinha", "desenho:comodo_cozinha"], ["banheiro", "Banheiro", "desenho:comodo_banheiro"], ["area_servico", "Área de serviço", "desenho:comodo_area_servico"], ["garagem", "Garagem", "desenho:comodo_garagem"], ["area_externa", "Área externa", "desenho:comodo_area_externa"], ["varanda", "Varanda", "desenho:comodo_varanda"], ["escritorio", "Escritório", "desenho:comodo_escritorio"], ["entrada", "Entrada", "desenho:comodo_entrada"]];
+    const n = this.state.n;
+    const mudar = (id, d) => () => this.setState({ n: { ...this.state.n, [id]: Math.max(0, Math.min(50, (this.state.n[id] || 0) + d)) } });
+    const lista = L.map(([id, nome, img]) => {
+      const v = n[id] || 0;
+      const on = v > 0;
+      return { nome, img, n: v, menos: mudar(id, -1), mais: mudar(id, 1),
+        borda: on ? '#1F1B2E' : '#FFFFFF', fundo: on ? '#FFFFFF' : 'rgba(255,255,255,0.6)' };
+    });
+    const total = Object.values(n).reduce((a, b) => a + b, 0);
+    return { lista, total };
+  }
+}
+</script>
+</body>
+</html>

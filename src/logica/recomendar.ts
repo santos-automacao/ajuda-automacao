@@ -85,6 +85,32 @@ const SERVICO = {
   repetidor: 'Instalar repetidor ou roteador mesh',
 } as const;
 
+const DESENHO_DO_SERVICO: Record<string, NomeIlustracao> = {
+  [SERVICO.interruptor]: 'item_luz',
+  [SERVICO.modulo]: 'item_luz',
+  [SERVICO.tomada]: 'item_tomada',
+  [SERVICO.plugue]: 'item_tomada',
+  [SERVICO.cortina]: 'item_cortina',
+  [SERVICO.infravermelho]: 'item_tv',
+  [SERVICO.moduloPortao]: 'item_portao',
+  [SERVICO.motorPortao]: 'item_portao',
+  [SERVICO.fechadura]: 'item_fechadura',
+  [SERVICO.camera]: 'item_camera',
+  [SERVICO.sensor]: 'item_sensor',
+  [SERVICO.central]: 'q_wifi',
+  [SERVICO.configurar]: 'q_assistente',
+  [SERVICO.neutro]: 'q_neutro',
+  [SERVICO.circuito]: 'q_quadro',
+  [SERVICO.dr]: 'q_quadro',
+  [SERVICO.quadro]: 'q_quadro',
+  [SERVICO.repetidor]: 'q_wifi',
+};
+
+/** Desenho que aparece ao lado de cada serviço (Lista e Valores). */
+export function desenhoDoServico(servico: string): NomeIlustracao {
+  return DESENHO_DO_SERVICO[servico] ?? 'q_quadro';
+}
+
 const SERVICO_DO_TIPO: Record<string, string> = {
   INT_TOUCH: SERVICO.interruptor,
   DIMMER: SERVICO.interruptor,

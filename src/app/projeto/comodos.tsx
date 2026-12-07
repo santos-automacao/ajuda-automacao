@@ -1,13 +1,16 @@
 // Passo 2 — quais cômodos e quantos de cada.
+// Referência: docs/prototipo/2-comodos.html
 import { Redirect } from 'expo-router';
+import { StyleSheet, Text } from 'react-native';
 
-import { Aviso, Grade } from '@/componentes/Blocos';
+import { Cartao, GradeBlocos } from '@/componentes/Blocos';
 import { LinhaContador } from '@/componentes/Contador';
 import { Carregando, Tela } from '@/componentes/Tela';
 import { catalogo } from '@/dados/catalogo';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { totalComodos, useApp, useMarcarTela } from '@/estado/projeto';
 import { irPara, voltarOu } from '@/logica/navegar';
+import { cores } from '@/tema';
 
 export default function TelaComodos() {
   const { estado, dispatch } = useApp();
@@ -28,7 +31,7 @@ export default function TelaComodos() {
       continuar={() => irPara('/projeto/itens?c=0')}
       podeContinuar={total > 0}
       motivo="Adicione pelo menos 1 cômodo.">
-      <Grade>
+      <GradeBlocos>
         {catalogo.comodos.map((c) => (
           <LinhaContador
             key={c.id}
@@ -38,11 +41,25 @@ export default function TelaComodos() {
             onMudar={(quantidade) => dispatch({ tipo: 'contagemComodo', comodo: c.id, quantidade })}
           />
         ))}
-      </Grade>
-      <Aviso
-        nivel={total > 0 ? 'sucesso' : 'info'}
-        titulo={total > 0 ? `Total: ${total} ${total === 1 ? 'cômodo' : 'cômodos'}` : 'Nenhum cômodo ainda'}
-      />
+      </GradeBlocos>
+      <Cartao estilo={s.total}>
+        <Text style={s.totalRotulo}>Total</Text>
+        <Text style={s.totalValor}>
+          {total} {total === 1 ? 'cômodo' : 'cômodos'}
+        </Text>
+      </Cartao>
     </Tela>
   );
 }
+
+const s = StyleSheet.create({
+  total: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+  },
+  totalRotulo: { fontSize: 16, fontWeight: '700', color: cores.textoSuave },
+  totalValor: { fontSize: 18, fontWeight: '800', color: cores.texto },
+});
