@@ -29,9 +29,10 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 ## Regras de tela (não quebrar)
 
 - Uma pergunta por tela. Botões grandes (mínimo 60 px), sempre com desenho e texto.
-- Um só padrão de linha: `[desenho] Nome  [ − ] 2 [ + ]`.
+- Cômodos e itens em blocos: desenho em cima, nome embaixo e `[ − ] 2 [ + ]` no pé (2 colunas no celular, 3 no notebook).
+- Visual "vidro": fundo pastel claro, cartões brancos meio transparentes, botão principal escuro. Cores e medidas só em `src/tema.ts`.
 - Nada de digitar no levantamento; só no passo 6 (nomes, telefones, valores).
-- Barra fixa embaixo com "← Voltar" e "Continuar →".
+- Barra fixa embaixo com "Voltar" e "Continuar" (visual em `docs/prototipo/`).
 - Palavras de eletricista, não de informática ("teclas do interruptor", "fio neutro", "127 V (110)").
 - Funciona sem internet; salva sozinho a cada toque.
 
@@ -81,7 +82,7 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 - Armazenamento local: `@react-native-async-storage/async-storage` (projeto em andamento, sessão do login, fila de orçamentos sem internet).
 - Login: Supabase Auth (`src/estado/sessao.tsx`); telas `entrar`, `nova-senha`, `admin`; proteção com `Stack.Protected` em `src/app/_layout.tsx`. Papel do usuário em `perfis.papel` (eletricista/admin). Edge Function `supabase/functions/admin-eletricistas` (cria conta e senha provisória; usa a chave secreta, que nunca vai no app). Orçamentos na nuvem: `src/logica/nuvem.ts` (fila + funções `salvar_orcamento`/`salvar_perfil` do banco); lista em `src/app/orcamentos.tsx`.
 - PDF: no navegador abre a janela de impressão (`src/logica/pdf.web.ts`); no celular usa expo-print + expo-sharing (`src/logica/pdf.ts`).
-- Desenhos: SVG em `design/ilustracoes/svg/`, convertidos em `src/dados/ilustracoes.ts`. No navegador viram imagem (`Ilustracao.web.tsx`); no celular, react-native-svg (`Ilustracao.tsx`).
+- Desenhos (07/12/2026): mistura de Fluent Emoji 3D (MIT), Noto Emoji (Apache 2.0) e desenhos próprios no mesmo estilo; licenças em `design/ilustracoes/LICENCAS.md`. SVG em `design/ilustracoes/svg/`, convertidos em `src/dados/ilustracoes.ts`. No navegador viram imagem (`Ilustracao.web.tsx`); no celular, react-native-svg (`Ilustracao.tsx`).
 - Planilha lida com `read-excel-file` (o exceljs falha com planilhas que têm imagens). Para gravar na planilha, editar o XML da aba: openpyxl/exceljs apagam os desenhos.
 - Banco: **Supabase** (PostgreSQL + Auth), projeto `ajuda-automacao-sp` (ref `wobnvnsmzwwcwmdrntkp`, região São Paulo). Estrutura em `supabase/migrations/`; carga do catálogo em `supabase/seed/catalogo.sql` (gerada por `npm run dados`).
 - Catálogo: skill `atualizar-catalogo` (`.claude/skills/`), revisão mensal por tarefa agendada, relatórios em `relatorios/`.

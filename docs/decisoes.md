@@ -104,3 +104,23 @@ Registro das conversas de planejamento, para continuar o projeto em qualquer com
   - Tela "Administração" (`src/app/admin.tsx`): só aparece para o administrador. Cadastrar (nome, WhatsApp, e-mail, senha provisória), lista com e-mail, telefone, nº de orçamentos, último acesso e selo "ainda com senha provisória", e "Dar senha provisória nova".
 - **Migração:** `20261129010000_administrador.sql`.
 
+## 07/12/2026 — Visual novo ("vidro") e desenhos novos
+
+- **Protótipo de telas:** feito no Claude (canvas de design), sem mexer no código. O dono escolheu tudo pelo protótipo antes de programar.
+- **Visual:** fundo claro em tons pastel (rosa, azul, lilás), cartões brancos meio transparentes ("vidro"), botão principal escuro e arredondado, botão secundário de vidro. O tema escuro com amarelo foi testado e descartado.
+- **Desenhos:** os desenhos antigos pareciam "de criança". Os novos misturam dois estilos, escolhidos item por item:
+  - **3D (Fluent Emoji 3D, Microsoft, licença MIT):** casa, apartamento, comércio, TV, Wi-Fi, assistente de voz, tensão.
+  - **Emoji (Noto Emoji, Google, licença Apache 2.0):** sala, quarto, cozinha, banheiro, garagem, área externa, varanda, escritório, entrada, luz, tomada.
+  - **Desenhados para o app, no mesmo estilo:** máquina de lavar (área de serviço), portão, cortina com janela e setas de fechar, ar-condicionado split, câmera de segurança (estilo emoji); fechadura digital de porta, sensor de presença, fio neutro (fase, neutro azul com "N", terra), quadro de disjuntores com DR, tomada de uso específico (TUE) 20 A no padrão brasileiro (estilo 3D).
+  - Os desenhos 3D são imagens PNG dentro do SVG (o Fluent 3D não existe em vetor). Licenças em `design/ilustracoes/LICENCAS.md`.
+  - Os emojis do WhatsApp não podem ser usados (são da Meta).
+- **Cômodos e itens em blocos:** a regra "um só padrão de linha" mudou. Agora é um bloco com o desenho em cima, o nome embaixo e o − / + no pé, em 2 colunas no celular e 3 no notebook. Motivo: nomes longos ("Ar-condicionado", "Área de serviço") cabem sem quebrar e a tela fica parecida com os apps que o eletricista já usa.
+- **Telas do app iguais ao protótipo:** cada tela segue o arquivo dela em `docs/prototipo/` (ver o `LEIAME.md` de lá). Mudanças em relação ao app anterior:
+  - Cabeçalho fixo com a marca "⚡ Ajuda Automação" e "Passo X de 6"; a barra de baixo não tem mais fundo e os botões dizem só "Voltar" e "Continuar" (sem setas). No Imóvel não há "Voltar"; na Proposta o botão da direita é "Início"; no Guia só há "Voltar".
+  - Itens (passo 3): os cômodos ficam acima do título; a dica da luz passou para o subtítulo; os blocos não mostram mais a pergunta de ajuda embaixo do nome; o número de itens de cada cômodo saiu da faixa de cômodos.
+  - Perguntas (passo 4): faixa com o desenho de cada pergunta no alto (toque para ir direto a ela); título e ajuda dentro do cartão.
+  - Equipamentos (passo 5): um cartão por linha, com o cômodo no rótulo pequeno; o selo "App:" saiu ("Verificado/Em verificação", "Fabricado no Brasil" e "Precisa de central" continuam).
+  - Valores (passo 6): "Quem compra" virou seletor de duas metades; cada serviço tem desenho; total em cartão escuro.
+  - Proposta: a prévia mostra só os equipamentos e o total (o PDF continua completo).
+  - Guia: cada aparelho abre e fecha e cada passo é marcado com um toque (a marcação ainda não fica salva no aparelho). O aviso geral "Atenção nesta obra" saiu, como no protótipo; os cuidados de cada aparelho continuam.
+  - A fonte Manrope do protótipo ainda não foi trocada (passo separado).

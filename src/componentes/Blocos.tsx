@@ -2,8 +2,11 @@
 import { Children, isValidElement, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { formatarNumero, lerReais } from '@/logica/dinheiro';
-import { cores, fonte, LARGURA_DUAS_COLUNAS, sombra, TOQUE_MINIMO } from '@/tema';
+import { cores, LARGURA_DUAS_COLUNAS, raio, sombra } from '@/tema';
+
+import { Ilustracao } from './Ilustracao';
 
 /** Uma coluna no celular, duas no notebook. */
 export function Grade({ children }: { children: ReactNode }) {
@@ -20,10 +23,40 @@ export function Grade({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Blocos lado a lado (cômodos e itens): 2 colunas no celular, 3 no tablet e notebook,
+ * 10 px entre eles. Blocos da mesma linha ficam com a mesma altura.
+ */
+export function GradeBlocos({ children }: { children: ReactNode }) {
+  const { width } = useWindowDimensions();
+  const colunas = width >= 600 ? 3 : 2;
+  const filhos = Children.toArray(children);
+  const linhas: ReactNode[][] = [];
+  for (let i = 0; i < filhos.length; i += colunas) linhas.push(filhos.slice(i, i + colunas));
+  return (
+    <View style={s.gradeBlocos}>
+      {linhas.map((linha, l) => (
+        <View key={l} style={s.gradeLinha}>
+          {Array.from({ length: colunas }, (_, c) => {
+            const filho = linha[c];
+            const chave = isValidElement(filho) && filho.key !== null ? filho.key : `${l}-${c}`;
+            return (
+              <View key={chave} style={s.gradeCelula}>
+                {filho ?? null}
+              </View>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function Cartao({ children, estilo }: { children: ReactNode; estilo?: StyleProp<ViewStyle> }) {
   return <View style={[s.cartao, estilo]}>{children}</View>;
 }
 
+/** Nome pequeno no alto do cartão ("Você", "Cliente", "Serviços adicionais"). */
 export function TituloSecao({ children }: { children: ReactNode }) {
   return (
     <Text style={s.tituloSecao} accessibilityRole="header">
@@ -36,30 +69,37 @@ interface AvisoProps {
   titulo?: string;
   itens?: string[];
   nivel?: 'atencao' | 'info' | 'sucesso';
+  /** Desenho à esquerda (ex.: q_quadro no aviso de atenção elétrica). */
+  ilustracao?: NomeIlustracao;
   children?: ReactNode;
 }
 
-export function Aviso({ titulo, itens, nivel = 'atencao', children }: AvisoProps) {
+export function Aviso({ titulo, itens, nivel = 'atencao', ilustracao, children }: AvisoProps) {
   const estilo = nivel === 'atencao' ? s.atencao : nivel === 'sucesso' ? s.sucesso : s.info;
+  const corTitulo = nivel === 'atencao' ? s.tituloAtencao : nivel === 'sucesso' ? s.tituloSucesso : null;
+  const corTexto = nivel === 'atencao' ? s.textoAtencao : nivel === 'sucesso' ? s.textoSucesso : null;
   return (
     <View style={[s.aviso, estilo]} accessibilityRole="summary">
-      {titulo ? <Text style={s.avisoTitulo}>{titulo}</Text> : null}
-      {itens?.map((item) => (
-        <View key={item} style={s.avisoLinha}>
-          <Text style={s.avisoMarcador}>•</Text>
-          <Text style={s.avisoTexto}>{item}</Text>
-        </View>
-      ))}
-      {children}
+      {ilustracao ? <Ilustracao nome={ilustracao} tamanho={44} /> : null}
+      <View style={s.avisoCorpo}>
+        {titulo ? <Text style={[s.avisoTitulo, corTitulo]}>{titulo}</Text> : null}
+        {itens?.map((item) => (
+          <Text key={item} style={[s.avisoTexto, corTexto]}>
+            {item}
+          </Text>
+        ))}
+        {children}
+      </View>
     </View>
   );
 }
 
 export function Selo({ texto, cor = 'atencao' }: { texto: string; cor?: 'atencao' | 'sucesso' | 'info' }) {
   const estilo = cor === 'atencao' ? s.seloAtencao : cor === 'sucesso' ? s.seloSucesso : s.seloInfo;
+  const corTexto = cor === 'atencao' ? s.seloTextoAtencao : cor === 'sucesso' ? s.seloTextoSucesso : s.seloTextoInfo;
   return (
     <View style={[s.selo, estilo]}>
-      <Text style={s.seloTexto}>{texto}</Text>
+      <Text style={[s.seloTexto, corTexto]}>{texto}</Text>
     </View>
   );
 }
@@ -113,7 +153,7 @@ export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder,
   );
 }
 
-/** Campo de dinheiro: aceita "80", "80,50" ou "1.200,00". */
+/** Campo de dinheiro: aceita "80", "80,50" ou "1.200,00". Ocupa a largura que sobrar. */
 export function CampoValor({ valor, onMudar, rotulo }: { valor: number | null; onMudar: (v: number | null) => void; rotulo: string }) {
   const [texto, setTexto] = useState(valor !== null ? formatarNumero(valor) : '');
   return (
@@ -136,69 +176,79 @@ export function CampoValor({ valor, onMudar, rotulo }: { valor: number | null; o
 }
 
 const s = StyleSheet.create({
-  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   metade: { flexBasis: '48%', flexGrow: 1 },
   inteira: { width: '100%' },
+  gradeBlocos: { gap: 10 },
+  gradeLinha: { flexDirection: 'row', gap: 10 },
+  gradeCelula: { flex: 1, minWidth: 0 },
   cartao: {
     backgroundColor: cores.cartao,
-    borderRadius: 16,
+    borderRadius: raio.cartao,
     borderWidth: 1,
-    borderColor: cores.borda,
+    borderColor: cores.bordaVidro,
     padding: 16,
     gap: 12,
     flexGrow: 1,
     ...sombra,
   },
-  tituloSecao: { fontSize: 22, fontWeight: '800', color: cores.texto, marginTop: 8 },
-  aviso: { borderRadius: 14, borderWidth: 2, padding: 16, gap: 8 },
+  tituloSecao: { fontSize: 15, fontWeight: '800', color: cores.textoSuave, paddingHorizontal: 4 },
+  aviso: { flexDirection: 'row', gap: 12, borderRadius: raio.cartao, borderWidth: 2, padding: 14 },
+  avisoCorpo: { flex: 1, gap: 4 },
   atencao: { backgroundColor: cores.atencaoFundo, borderColor: cores.atencaoBorda },
   info: { backgroundColor: cores.infoFundo, borderColor: cores.infoBorda },
   sucesso: { backgroundColor: cores.sucessoClaro, borderColor: '#9BD3AE' },
-  avisoTitulo: { fontSize: 19, fontWeight: '800', color: cores.texto },
-  avisoLinha: { flexDirection: 'row', gap: 8 },
-  avisoMarcador: { fontSize: fonte.texto, color: cores.texto, lineHeight: 25 },
-  avisoTexto: { flex: 1, fontSize: fonte.texto - 1, color: cores.texto, lineHeight: 25 },
-  selo: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, alignSelf: 'flex-start' },
-  seloAtencao: { backgroundColor: cores.atencaoFundo, borderColor: cores.atencaoBorda },
-  seloSucesso: { backgroundColor: cores.sucessoClaro, borderColor: '#9BD3AE' },
-  seloInfo: { backgroundColor: cores.infoFundo, borderColor: cores.infoBorda },
-  seloTexto: { fontSize: 14, fontWeight: '700', color: cores.texto },
+  avisoTitulo: { fontSize: 16, fontWeight: '800', color: cores.texto },
+  tituloAtencao: { color: cores.atencaoTexto },
+  tituloSucesso: { color: cores.sucessoTextoForte },
+  avisoTexto: { fontSize: 14, lineHeight: 20, color: cores.texto },
+  textoAtencao: { color: cores.atencaoCorpo },
+  textoSucesso: { color: cores.sucessoTextoForte },
+  selo: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
+  seloAtencao: { backgroundColor: cores.seloAtencaoFundo },
+  seloSucesso: { backgroundColor: cores.sucessoClaro },
+  seloInfo: { backgroundColor: cores.seloInfoFundo },
+  seloTexto: { fontSize: 13, fontWeight: '700' },
+  seloTextoAtencao: { color: cores.seloAtencaoTexto },
+  seloTextoSucesso: { color: cores.sucessoTexto },
+  seloTextoInfo: { color: cores.seloInfoTexto },
   campo: { gap: 6 },
-  rotulo: { fontSize: 17, fontWeight: '700', color: cores.texto },
+  rotulo: { fontSize: 14, fontWeight: '700', color: cores.textoSuave },
   entrada: {
-    minHeight: TOQUE_MINIMO,
-    borderWidth: 2,
-    borderColor: cores.borda,
-    borderRadius: 12,
+    height: 54,
+    borderWidth: 1,
+    borderColor: cores.bordaControle,
+    borderRadius: raio.campo,
     paddingHorizontal: 14,
-    fontSize: 20,
+    fontSize: 17,
     color: cores.texto,
-    backgroundColor: cores.cartao,
+    backgroundColor: cores.campo,
   },
   linhaEntrada: { flexDirection: 'row', gap: 8 },
   entradaFlex: { flex: 1, minWidth: 0 },
   olho: {
-    minHeight: TOQUE_MINIMO,
-    borderWidth: 2,
-    borderColor: cores.primaria,
-    borderRadius: 12,
+    minHeight: 54,
+    borderWidth: 1,
+    borderColor: cores.bordaControle,
+    borderRadius: raio.campo,
     paddingHorizontal: 12,
     justifyContent: 'center',
-    backgroundColor: cores.cartao,
+    backgroundColor: cores.campo,
   },
-  olhoPressionado: { backgroundColor: cores.primariaClara },
+  olhoPressionado: { backgroundColor: cores.trilho },
   olhoTexto: { fontSize: 16, fontWeight: '700', color: cores.primaria },
   valorCaixa: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 56,
-    borderWidth: 2,
-    borderColor: cores.borda,
-    borderRadius: 12,
-    backgroundColor: cores.cartao,
-    paddingLeft: 12,
-    width: 150,
+    gap: 6,
+    height: 50,
+    borderWidth: 1,
+    borderColor: cores.bordaControle,
+    borderRadius: raio.campo,
+    backgroundColor: cores.campo,
+    paddingHorizontal: 12,
   },
-  prefixo: { fontSize: 18, color: cores.textoSuave, fontWeight: '700' },
-  valorEntrada: { flex: 1, minWidth: 0, fontSize: 20, color: cores.texto, paddingHorizontal: 8, minHeight: 52 },
+  prefixo: { fontSize: 14, fontWeight: '800', color: cores.textoSuave },
+  valorEntrada: { flex: 1, minWidth: 0, height: 48, padding: 0, fontSize: 17, fontWeight: '700', color: cores.texto },
 });

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Exemplo: Guia de instalação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+.rolar::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:#1F1B2E;background:radial-gradient(circle at 15% 8%, #F6D5F0 0, transparent 45%), radial-gradient(circle at 92% 30%, #CFE0FF 0, transparent 50%), radial-gradient(circle at 30% 98%, #DCD3FF 0, transparent 55%), #F4EEFB;display:flex;flex-direction:column">
+  <header style="padding:22px 20px 8px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#F2B700" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg>Ajuda Automação</span>
+      <span style="font-size:14px;font-weight:700;color:#5E5975"></span>
+    </div>
+    
+  </header>
+  <main class="rolar" style="flex:1;overflow-y:auto;padding:14px 16px 20px;display:flex;flex-direction:column;gap:14px">
+    <div style="padding:0 4px">
+      <h1 style="margin:0;font-size:26px;font-weight:800;line-height:1.2">Guia de instalação</h1>
+      <p style="margin:6px 0 0;font-size:16px;line-height:1.45;color:#5E5975">Toque em cada passo quando terminar.</p>
+    </div>
+    <sc-for list="{{tipos}}" as="t" hint-placeholder-count="2">
+      <div style="border-radius:24px;background:rgba(255,255,255,0.72);border:1px solid #FFFFFF;box-shadow:0 8px 24px rgba(90,60,150,0.10);border:2px solid {{t.borda}};overflow:hidden">
+        <button type="button" onClick="{{t.abrir}}" aria-expanded="{{t.exp}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px;border:none;background:transparent;color:#1F1B2E;text-align:left">
+          <img src="{{t.img}}" alt="" style="width:52px;height:52px;object-fit:contain;flex:none">
+          <span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:800;line-height:1.25">{{t.nome}}</span><span style="font-size:13px;font-weight:600;color:#5E5975">{{t.feitos}} de {{t.total}} passos. {{t.obra}}</span></span>
+          <span style="font-size:24px;font-weight:700;width:24px;text-align:center">{{t.seta}}</span>
+        </button>
+        <sc-if value="{{t.aberto}}" hint-placeholder-val="{{ true }}">
+          <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(255,244,214,0.95);border:1px solid #F2B700;font-size:14px;line-height:1.4;color:#5C4300"><img src="{{t.alerta}}" alt="" style="width:30px;height:30px;flex:none">{{t.cuidados}}</div>
+            <sc-for list="{{t.passos}}" as="p" hint-placeholder-count="5">
+              <button type="button" onClick="{{p.marcar}}" aria-pressed="{{p.press}}" style="min-height:54px;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;border:1px solid {{p.borda}};background:{{p.fundo}};color:#1F1B2E;text-align:left;font-size:15px;line-height:1.4">
+                <span style="width:30px;height:30px;flex:none;border-radius:15px;background:{{p.bola}};color:{{p.corBola}};font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center">{{p.marca}}</span>{{p.texto}}
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </main>
+  <nav style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px 24px"><a href="7-proposta.html" style="min-height:58px;display:flex;align-items:center;padding:0 22px;border-radius:29px;border:1px solid #FFFFFF;background:rgba(255,255,255,0.72);color:#1F1B2E;font-size:17px;font-weight:700;text-decoration:none">Voltar</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { aberto: 'int', feito: { 'int-0': true } }; }
+  renderVals() {
+    const T = [["int", "Interruptor inteligente (1 a 4 teclas)", "desenho:item_luz", "3 un., Intelbras EIW 1002", "Confirmar neutro na caixa 4x2. Respeitar a corrente máxima por tecla.", "desenho:q_neutro", ["Desligue o disjuntor do circuito.", "Confira se há fase, neutro e retorno na caixa.", "Fase em L, neutro em N, cada retorno em L1, L2...", "Fixe na caixa e religue o disjuntor.", "Pareie no app do fabricante e vincule à Alexa/Google."]], ["cor", "Controlador de cortina", "desenho:item_cortina", "2 un., Intelbras IAC 110", "Conferir compatibilidade com o motor existente.", "desenho:q_quadro", ["Desligue o disjuntor do circuito.", "Ligue o controlador entre a alimentação e o motor, conforme o manual.", "Religue, pareie e ajuste o tempo de abertura."]]];
+    const { aberto, feito } = this.state;
+    const tipos = T.map(([id, nome, img, obra, cuidados, alerta, passos]) => {
+      const on = aberto === id; let feitos = 0;
+      const ps = passos.map((texto, i) => {
+        const k = id + '-' + i; const ok = !!feito[k]; if (ok) feitos++;
+        return { texto, marca: ok ? '✓' : String(i + 1), press: ok ? 'true' : 'false',
+          borda: ok ? '#86D19B' : '#FFFFFF', fundo: ok ? '#E7F7EC' : 'rgba(255,255,255,0.75)', bola: ok ? '#15803D' : '#1F1B2E', corBola: '#FFFFFF',
+          marcar: () => this.setState({ feito: { ...this.state.feito, [k]: !ok } }) };
+      });
+      return { nome, img, obra, cuidados, alerta, passos: ps, feitos, total: passos.length, aberto: on, exp: on ? 'true' : 'false', seta: on ? '−' : '+',
+        borda: on ? '#1F1B2E' : '#FFFFFF', abrir: () => this.setState({ aberto: on ? null : id }) };
+    });
+    return { tipos };
+  }
+}
+</script>
+</body>
+</html>

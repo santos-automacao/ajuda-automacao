@@ -1,9 +1,11 @@
-// Proposta pronta: prévia, salvar PDF, enviar no WhatsApp e ir para o guia de instalação.
+// Proposta pronta: salvar PDF, enviar no WhatsApp, prévia e guia de instalação.
+// Referência: docs/prototipo/7-proposta.html
 import { Redirect, router } from 'expo-router';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Linking, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
-import { Aviso, Cartao } from '@/componentes/Blocos';
+import { Cartao, TituloSecao } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
@@ -16,14 +18,16 @@ import { salvarOrcamento } from '@/logica/nuvem';
 import { salvarPdf } from '@/logica/pdf';
 import { calcularTotais, dataDeHoje, htmlProposta, linkWhatsapp, montarEnvio, textoWhatsapp } from '@/logica/proposta';
 import { recomendar } from '@/logica/recomendar';
-import { cores, fonte } from '@/tema';
+import { cores } from '@/tema';
+
+type Mensagem = { texto: string; tipo: 'ok' | 'erro' };
 
 type Nuvem = 'guardando' | 'guardado' | 'na-fila';
 
 export default function TelaProposta() {
   const { estado, dispatch } = useApp();
   const { sessao } = useSessao();
-  const [mensagem, setMensagem] = useState<string | null>(null);
+  const [mensagem, setMensagem] = useState<Mensagem | null>(null);
   const [nuvem, setNuvem] = useState<Nuvem>('guardando');
   const { width } = useWindowDimensions();
   useMarcarTela('/projeto/proposta');
@@ -56,6 +60,7 @@ export default function TelaProposta() {
   if (!projeto || !rec || !totais) return <Redirect href="/" />;
 
   const eletricistaCompra = projeto.quemCompra === 'eletricista';
+  const linhas = rec.grupos.flatMap((g) => g.linhas);
   const lado = width >= 700;
 
   const pdf = async () => {
@@ -64,12 +69,12 @@ export default function TelaProposta() {
       const resultado = await salvarPdf(html);
       guardar(true);
       if (resultado === 'bloqueado') {
-        setMensagem('O navegador bloqueou a janela do PDF. Permita pop-ups para este site e toque de novo.');
+        setMensagem({ tipo: 'erro', texto: 'O navegador bloqueou a janela do PDF. Permita pop-ups para este site e toque de novo.' });
       } else if (Platform.OS === 'web') {
-        setMensagem('Na janela que abriu, escolha “Salvar como PDF” e depois anexe o arquivo no WhatsApp.');
+        setMensagem({ tipo: 'ok', texto: 'Escolha “Salvar como PDF” e anexe no WhatsApp.' });
       }
     } catch {
-      setMensagem('Não foi possível gerar o PDF. Tente de novo.');
+      setMensagem({ tipo: 'erro', texto: 'Não foi possível gerar o PDF. Tente de novo.' });
     }
   };
 
@@ -85,124 +90,158 @@ export default function TelaProposta() {
   };
 
   return (
-    <Tela
-      titulo={projeto.numero ? `Proposta nº ${projeto.numero} pronta!` : 'Proposta pronta!'}
-      subtitulo="Salve o PDF e envie para o cliente."
-      voltar={() => voltarOu('/projeto/valores')}>
+    <Tela voltar={() => voltarOu('/projeto/valores')} continuar={() => router.replace('/')} textoContinuar="Início">
+      <Cartao estilo={s.pronta}>
+        <View style={s.okBola}>
+          <Svg width={28} height={28} viewBox="0 0 24 24" fill="none">
+            <Path d="M5 12l5 5 9-10" stroke={cores.sucessoTexto} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+        </View>
+        <View style={s.prontaTextos}>
+          <Text style={s.prontaTitulo} accessibilityRole="header">
+            {projeto.numero ? `Proposta nº ${projeto.numero} pronta!` : 'Proposta pronta!'}
+          </Text>
+          <Text style={s.prontaTexto}>Salve o PDF e envie para o cliente.</Text>
+        </View>
+      </Cartao>
+
       <View style={[s.acoes, lado && s.acoesLado]}>
-        <Botao texto="📄 Salvar PDF" onPress={pdf} estilo={lado ? s.metade : undefined} />
+        <Botao texto="Salvar PDF" onPress={pdf} estilo={[s.salvar, lado && s.metade]} />
         <Botao
           variante="whatsapp"
           texto="Enviar no WhatsApp"
           detalhe={projeto.cliente.telefone ? `Para ${projeto.cliente.nome || projeto.cliente.telefone}` : 'Você escolhe o contato'}
           onPress={whatsapp}
-          estilo={lado ? s.metade : undefined}
+          estilo={[s.whatsapp, lado && s.metade]}
         />
       </View>
-      {mensagem ? <Aviso nivel="info" itens={[mensagem]} /> : null}
+      {mensagem ? (
+        <Text accessibilityRole="alert" style={[s.mensagem, mensagem.tipo === 'erro' && s.mensagemErro]}>
+          {mensagem.texto}
+        </Text>
+      ) : null}
       <Text style={[s.nuvem, nuvem === 'na-fila' && s.nuvemFila]} accessibilityLiveRegion="polite">
         {textoNuvem[nuvem]}
       </Text>
 
-      <Cartao estilo={s.folha}>
+      <TituloSecao>Prévia do PDF</TituloSecao>
+      <View style={s.folha}>
         <View style={s.cabecalho}>
           <View style={s.cabecalhoTextos}>
             <Text style={s.folhaTitulo}>Proposta de automação residencial</Text>
-            <Text style={s.pequeno}>
-              {projeto.numero ? `Orçamento nº ${projeto.numero} · ` : ''}Data: {dataDeHoje()} · Validade: 15 dias
+            <Text style={s.data}>
+              {projeto.numero ? `Orçamento nº ${projeto.numero}, ` : ''}
+              {dataDeHoje()}, validade 15 dias
             </Text>
           </View>
-          <View>
-            <Text style={s.eletricista}>{perfil.nome || 'Seu nome'}</Text>
-            <Text style={s.pequeno}>{perfil.telefone}</Text>
-          </View>
+          <Ilustracao nome="imovel_casa" tamanho={40} />
         </View>
-        <Text style={s.cliente}>
-          Cliente: <Text style={s.negrito}>{projeto.cliente.nome || '—'}</Text>
+        <Text style={s.pessoas}>
+          Cliente: <Text style={s.negrito}>{projeto.cliente.nome || '—'}</Text>. Eletricista:{' '}
+          <Text style={s.negrito}>{perfil.nome || '—'}</Text>
         </Text>
 
-        {rec.grupos.map((grupo) => (
-          <View key={grupo.chave} style={s.grupo}>
-            <View style={s.grupoTitulo}>
-              <Ilustracao nome={grupo.ilustracao} tamanho={32} />
-              <Text style={s.grupoNome}>{grupo.titulo}</Text>
-            </View>
-            {grupo.linhas.map((linha) => (
-              <View key={linha.chave} style={s.item}>
-                <Ilustracao nome={linha.ilustracao} tamanho={28} />
-                <Text style={s.itemTexto}>
-                  {linha.quantidade} × {linha.descricao ?? linha.titulo}
-                  <Text style={s.pequeno}>
-                    {'  '}
-                    {linha.produto ? marcaModelo(linha.produto) : 'a definir'}
-                  </Text>
-                </Text>
-              </View>
-            ))}
-          </View>
-        ))}
-
-        <View style={s.grupo}>
-          <Text style={s.grupoNome}>Mão de obra e serviços</Text>
-          {totais.servicos.map((servico) => (
-            <View key={servico.servico} style={s.servico}>
+        <View style={s.equipamentos}>
+          <Text style={s.secao}>Equipamentos</Text>
+          {linhas.map((linha) => (
+            <View key={linha.chave} style={s.item}>
+              <Ilustracao nome={linha.ilustracao} tamanho={20} />
               <Text style={s.itemTexto}>
-                {servico.quantidade} × {servico.servico}
+                {linha.quantidade} × {linha.descricao ?? linha.titulo}{' '}
+                <Text style={s.itemMarca}>{linha.produto ? marcaModelo(linha.produto) : 'a definir'}</Text>
               </Text>
-              <Text style={s.valor}>{formatarReais(servico.subtotal)}</Text>
             </View>
           ))}
         </View>
 
-        <View style={s.totais}>
-          {eletricistaCompra ? (
-            <View style={s.servico}>
-              <Text style={s.itemTexto}>Equipamentos</Text>
-              <Text style={s.valor}>{formatarReais(totais.totalEquipamentos)}</Text>
-            </View>
-          ) : null}
-          <View style={s.servico}>
-            <Text style={s.totalTexto}>Total</Text>
-            <Text style={s.totalTexto}>{formatarReais(totais.total)}</Text>
+        {eletricistaCompra ? (
+          <View style={s.subtotal}>
+            <Text style={s.subtotalTexto}>Equipamentos</Text>
+            <Text style={s.subtotalTexto}>{formatarReais(totais.totalEquipamentos)}</Text>
           </View>
+        ) : null}
+        <View style={s.total}>
+          <Text style={s.totalRotulo}>{eletricistaCompra ? 'Total' : 'Total mão de obra'}</Text>
+          <Text style={s.totalValor}>{formatarReais(totais.total)}</Text>
         </View>
-      </Cartao>
+      </View>
 
-      <Botao variante="secundario" texto="🔧 Como instalar (guia da obra)" onPress={() => irPara('/projeto/instalacao')} />
-      <Botao variante="link" texto="Voltar ao início" onPress={() => router.replace('/')} />
+      <Botao
+        variante="secundario"
+        texto="Como instalar (guia da obra)"
+        estiloTexto={s.guiaTexto}
+        onPress={() => irPara('/projeto/instalacao')}
+      />
     </Tela>
   );
 }
 
 const s = StyleSheet.create({
-  nuvem: { fontSize: fonte.pequeno, color: cores.sucesso, fontWeight: '700', textAlign: 'center', lineHeight: 21 },
+  nuvem: { fontSize: 14, color: cores.sucessoTexto, fontWeight: '700', textAlign: 'center', lineHeight: 20 },
   nuvemFila: { color: cores.atencaoTexto },
-  acoes: { gap: 12 },
+  pronta: { flexDirection: 'row', alignItems: 'center', gap: 14, flexGrow: 0 },
+  okBola: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: cores.sucessoClaro,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  prontaTextos: { flex: 1 },
+  prontaTitulo: { fontSize: 24, fontWeight: '800', color: cores.texto },
+  prontaTexto: { fontSize: 15, color: cores.textoSuave, marginTop: 4 },
+  acoes: { gap: 14 },
   acoesLado: { flexDirection: 'row' },
   metade: { flex: 1 },
-  folha: { gap: 14 },
+  salvar: { minHeight: 62, borderRadius: 31 },
+  whatsapp: { minHeight: 66, borderRadius: 33 },
+  mensagem: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    backgroundColor: cores.sucessoClaro,
+    color: cores.sucessoTextoForte,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  mensagemErro: { backgroundColor: cores.atencaoFundo, color: cores.atencaoTexto },
+  folha: {
+    backgroundColor: cores.cartaoSolido,
+    borderRadius: 20,
+    padding: 18,
+    gap: 12,
+    boxShadow: '0 10px 30px rgba(90, 60, 150, 0.15)',
+  },
   cabecalho: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 10,
     borderBottomWidth: 3,
     borderBottomColor: cores.primaria,
-    paddingBottom: 12,
+    paddingBottom: 10,
   },
-  cabecalhoTextos: { flex: 1, minWidth: 220 },
-  folhaTitulo: { fontSize: 22, fontWeight: '800', color: cores.texto },
-  eletricista: { fontSize: 18, fontWeight: '800', color: cores.texto },
-  pequeno: { fontSize: fonte.pequeno, color: cores.textoSuave, fontWeight: '400' },
-  cliente: { fontSize: fonte.texto, color: cores.texto },
+  cabecalhoTextos: { flex: 1 },
+  folhaTitulo: { fontSize: 16, fontWeight: '800', color: cores.texto },
+  data: { fontSize: 12, color: cores.textoSuave, marginTop: 4 },
+  pessoas: { fontSize: 14, color: cores.texto },
   negrito: { fontWeight: '800' },
-  grupo: { gap: 6 },
-  grupoTitulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  grupoNome: { fontSize: 19, fontWeight: '800', color: cores.texto },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4 },
-  itemTexto: { flex: 1, fontSize: 17, color: cores.texto },
-  servico: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  valor: { fontSize: 17, fontWeight: '700', color: cores.texto },
-  totais: { borderTopWidth: 2, borderTopColor: cores.texto, paddingTop: 10, gap: 6 },
-  totalTexto: { fontSize: 24, fontWeight: '800', color: cores.texto },
+  equipamentos: { gap: 6 },
+  secao: { fontSize: 14, fontWeight: '800', color: cores.texto },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  itemTexto: { flex: 1, fontSize: 13, color: cores.texto },
+  itemMarca: { color: cores.textoSuave },
+  subtotal: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
+  subtotalTexto: { fontSize: 14, color: cores.texto },
+  total: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    borderTopWidth: 2,
+    borderTopColor: cores.primaria,
+    paddingTop: 8,
+  },
+  totalRotulo: { fontSize: 17, fontWeight: '800', color: cores.texto },
+  totalValor: { fontSize: 19, fontWeight: '800', color: cores.texto },
+  guiaTexto: { fontSize: 16 },
 });

@@ -1,3 +1,4 @@
+// Início — referência: docs/prototipo/0-inicio.html
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -5,15 +6,16 @@ import { Aviso, Cartao } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
+import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { totalComodos, useApp } from '@/estado/projeto';
 import { useSessao } from '@/estado/sessao';
 import { irPara } from '@/logica/navegar';
-import { cores, fonte } from '@/tema';
+import { cores } from '@/tema';
 
-const COMO_FUNCIONA = [
-  'Toque nos desenhos e use os botões − e +.',
-  'O app avisa quando precisa de disjuntor, neutro ou DR.',
-  'No fim, gere o PDF e mande pelo WhatsApp.',
+const COMO_FUNCIONA: { desenho: NomeIlustracao; texto: string }[] = [
+  { desenho: 'comodo_sala', texto: 'Toque nos desenhos e use − e +.' },
+  { desenho: 'q_quadro', texto: 'O app avisa quando precisa de disjuntor, neutro ou DR.' },
+  { desenho: 'q_tensao', texto: 'No fim, gere o PDF e mande pelo WhatsApp.' },
 ];
 
 export default function Inicio() {
@@ -31,9 +33,13 @@ export default function Inicio() {
     irPara('/projeto/imovel');
   };
   const resumoAnterior = anterior
-    ? [anterior.numero ? `Nº ${anterior.numero}` : '', `${totalComodos(anterior)} cômodo(s)`, anterior.cliente.nome]
+    ? [
+        anterior.numero ? `Nº ${anterior.numero}` : '',
+        `${totalComodos(anterior)} ${totalComodos(anterior) === 1 ? 'cômodo' : 'cômodos'}`,
+        anterior.cliente.nome ? `cliente ${anterior.cliente.nome}` : '',
+      ]
         .filter(Boolean)
-        .join(' · ')
+        .join(', ')
     : '';
   // Já chegou na proposta: está guardado na conta e continua em "Meus orçamentos".
   const avisoNovo = anterior?.numero
@@ -41,40 +47,45 @@ export default function Inicio() {
     : 'O projeto anterior será apagado deste aparelho.';
 
   return (
-    <Tela
-      titulo="Ajuda Automação"
-      subtitulo="Planeje a automação da casa do seu cliente em 6 passos e envie a proposta em PDF.">
+    <Tela>
       <Cartao estilo={s.destaque}>
-        <Ilustracao nome="imovel_casa" tamanho={150} />
-        <View style={s.lista}>
-          {COMO_FUNCIONA.map((texto, i) => (
-            <View key={texto} style={s.linha}>
-              <View style={s.numero}>
-                <Text style={s.numeroTexto}>{i + 1}</Text>
-              </View>
-              <Text style={s.texto}>{texto}</Text>
-            </View>
-          ))}
-        </View>
+        <Ilustracao nome="imovel_casa" tamanho={120} />
+        <Text style={s.titulo} accessibilityRole="header">
+          Automação da casa do seu cliente
+        </Text>
+        <Text style={s.subtitulo}>Planeje em 6 passos e envie a proposta em PDF.</Text>
       </Cartao>
 
-      {!anterior ? <Botao texto="Começar novo projeto" onPress={comecar} /> : null}
+      <Cartao estilo={s.lista}>
+        {COMO_FUNCIONA.map(({ desenho, texto }) => (
+          <View key={texto} style={s.linha}>
+            <Ilustracao nome={desenho} tamanho={40} />
+            <Text style={s.texto}>{texto}</Text>
+          </View>
+        ))}
+      </Cartao>
+
+      {!anterior ? <Botao texto="Começar projeto novo" onPress={comecar} /> : null}
 
       {anterior && !confirmar ? (
         <>
           <Botao
-            texto="Continuar o projeto anterior"
+            texto="Continuar projeto anterior"
             detalhe={resumoAnterior}
+            aEsquerda
+            estilo={s.continuar}
             onPress={() => irPara(anterior.ultimaTela)}
           />
-          <Botao variante="secundario" texto="Começar um projeto novo" onPress={() => setConfirmar(true)} />
+          <Botao variante="secundario" texto="Começar projeto novo" onPress={() => setConfirmar(true)} />
         </>
       ) : null}
 
       {anterior && confirmar ? (
         <Aviso titulo="Começar um projeto novo?" itens={[avisoNovo]}>
-          <Botao texto="Sim, começar novo" onPress={comecar} />
-          <Botao variante="secundario" texto="Não, voltar" onPress={() => setConfirmar(false)} />
+          <View style={s.confirmar}>
+            <Botao texto="Sim, começar novo" onPress={comecar} />
+            <Botao variante="secundario" texto="Não, voltar" onPress={() => setConfirmar(false)} />
+          </View>
         </Aviso>
       ) : null}
 
@@ -84,8 +95,7 @@ export default function Inicio() {
       ) : null}
 
       <Text style={s.nota}>
-        Protótipo para teste. Os produtos ainda estão em verificação. O projeto em andamento fica salvo neste aparelho;
-        quando chega na proposta, vai também para a sua conta.
+        O projeto em andamento fica salvo neste aparelho; quando chega na proposta, vai também para a sua conta.
       </Text>
 
       <View style={s.conta}>
@@ -94,8 +104,10 @@ export default function Inicio() {
           <Aviso
             titulo="Sair da conta neste aparelho?"
             itens={['Para entrar de novo, você vai precisar do e-mail e da senha.']}>
-            <Botao texto="Sim, sair" onPress={() => sair()} />
-            <Botao variante="secundario" texto="Não, voltar" onPress={() => setConfirmarSair(false)} />
+            <View style={s.confirmar}>
+              <Botao texto="Sim, sair" onPress={() => sair()} />
+              <Botao variante="secundario" texto="Não, voltar" onPress={() => setConfirmarSair(false)} />
+            </View>
           </Aviso>
         ) : (
           <Botao variante="link" texto="Sair da conta" onPress={() => setConfirmarSair(true)} />
@@ -106,19 +118,14 @@ export default function Inicio() {
 }
 
 const s = StyleSheet.create({
-  destaque: { alignItems: 'center', paddingVertical: 24 },
-  lista: { alignSelf: 'stretch', gap: 12, marginTop: 8 },
+  destaque: { alignItems: 'center', gap: 10, paddingVertical: 22, paddingHorizontal: 18 },
+  titulo: { fontSize: 26, fontWeight: '800', lineHeight: 31, color: cores.texto, textAlign: 'center' },
+  subtitulo: { fontSize: 16, lineHeight: 23, color: cores.textoSuave, textAlign: 'center' },
+  lista: { gap: 14, padding: 18 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  numero: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: cores.primaria,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  numeroTexto: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
-  texto: { flex: 1, fontSize: fonte.texto, color: cores.texto, lineHeight: 25 },
+  texto: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: '600', color: cores.texto },
+  continuar: { minHeight: 70, borderRadius: 26, justifyContent: 'center' },
+  confirmar: { gap: 10, marginTop: 8 },
   conta: { gap: 8, marginTop: 8 },
-  nota: { fontSize: fonte.pequeno, color: cores.textoSuave, textAlign: 'center', lineHeight: 21 },
+  nota: { fontSize: 13, lineHeight: 20, color: cores.textoSuave, textAlign: 'center' },
 });
