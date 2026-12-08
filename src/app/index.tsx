@@ -8,6 +8,7 @@ import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { totalComodos, useApp } from '@/estado/projeto';
+import { useSessao } from '@/estado/sessao';
 import { irPara } from '@/logica/navegar';
 import { cores } from '@/tema';
 
@@ -19,7 +20,9 @@ const COMO_FUNCIONA: { desenho: NomeIlustracao; texto: string }[] = [
 
 export default function Inicio() {
   const { estado, dispatch } = useApp();
+  const { sessao, sair, papel } = useSessao();
   const [confirmar, setConfirmar] = useState(false);
+  const [confirmarSair, setConfirmarSair] = useState(false);
 
   if (!estado.carregado) return <Carregando />;
 
@@ -31,12 +34,17 @@ export default function Inicio() {
   };
   const resumoAnterior = anterior
     ? [
+        anterior.numero ? `Nº ${anterior.numero}` : '',
         `${totalComodos(anterior)} ${totalComodos(anterior) === 1 ? 'cômodo' : 'cômodos'}`,
         anterior.cliente.nome ? `cliente ${anterior.cliente.nome}` : '',
       ]
         .filter(Boolean)
         .join(', ')
     : '';
+  // Já chegou na proposta: está guardado na conta e continua em "Meus orçamentos".
+  const avisoNovo = anterior?.numero
+    ? `O orçamento nº ${anterior.numero} sai deste aparelho, mas continua em “Meus orçamentos”.`
+    : 'O projeto anterior será apagado deste aparelho.';
 
   return (
     <Tela>
@@ -73,7 +81,7 @@ export default function Inicio() {
       ) : null}
 
       {anterior && confirmar ? (
-        <Aviso titulo="Começar um projeto novo?" itens={['O projeto anterior será apagado deste aparelho.']}>
+        <Aviso titulo="Começar um projeto novo?" itens={[avisoNovo]}>
           <View style={s.confirmar}>
             <Botao texto="Sim, começar novo" onPress={comecar} />
             <Botao variante="secundario" texto="Não, voltar" onPress={() => setConfirmar(false)} />
@@ -81,7 +89,30 @@ export default function Inicio() {
         </Aviso>
       ) : null}
 
-      <Text style={s.nota}>O projeto fica salvo só neste aparelho.</Text>
+      <Botao variante="secundario" texto="📋 Meus orçamentos" detalhe="Abrir o PDF dos orçamentos feitos" onPress={() => irPara('/orcamentos')} />
+      {papel === 'admin' ? (
+        <Botao variante="secundario" texto="⚙️ Administração" detalhe="Cadastrar eletricistas" onPress={() => irPara('/admin')} />
+      ) : null}
+
+      <Text style={s.nota}>
+        O projeto em andamento fica salvo neste aparelho; quando chega na proposta, vai também para a sua conta.
+      </Text>
+
+      <View style={s.conta}>
+        <Text style={s.nota}>Conta: {sessao?.user.email}</Text>
+        {confirmarSair ? (
+          <Aviso
+            titulo="Sair da conta neste aparelho?"
+            itens={['Para entrar de novo, você vai precisar do e-mail e da senha.']}>
+            <View style={s.confirmar}>
+              <Botao texto="Sim, sair" onPress={() => sair()} />
+              <Botao variante="secundario" texto="Não, voltar" onPress={() => setConfirmarSair(false)} />
+            </View>
+          </Aviso>
+        ) : (
+          <Botao variante="link" texto="Sair da conta" onPress={() => setConfirmarSair(true)} />
+        )}
+      </View>
     </Tela>
   );
 }
@@ -95,5 +126,6 @@ const s = StyleSheet.create({
   texto: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: '600', color: cores.texto },
   continuar: { minHeight: 70, borderRadius: 26, justifyContent: 'center' },
   confirmar: { gap: 10, marginTop: 8 },
+  conta: { gap: 8, marginTop: 8 },
   nota: { fontSize: 13, lineHeight: 20, color: cores.textoSuave, textAlign: 'center' },
 });

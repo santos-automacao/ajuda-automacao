@@ -10,7 +10,7 @@ import { Carregando, Tela } from '@/componentes/Tela';
 import { catalogo } from '@/dados/catalogo';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { useApp, useMarcarTela } from '@/estado/projeto';
-import { irPara } from '@/logica/navegar';
+import { irPara, voltarOu } from '@/logica/navegar';
 import { cores, raio, sombra } from '@/tema';
 
 export default function TelaImovel() {
@@ -31,6 +31,7 @@ export default function TelaImovel() {
       passo={1}
       titulo="Qual é o imóvel?"
       subtitulo="Toque no desenho."
+      voltar={() => voltarOu('/')}
       continuar={() => irPara('/projeto/comodos')}
       podeContinuar={!!projeto.imovel}
       motivo="Escolha o tipo de imóvel.">

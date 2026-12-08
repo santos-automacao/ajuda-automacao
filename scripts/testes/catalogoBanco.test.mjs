@@ -115,12 +115,15 @@ test('maisNovo fica com a cópia de data mais nova; empate fica com a do app', (
   assert.equal(maisNovo(doApp, null), doApp);
 });
 
-test('o código da planilha vira o id do app (o número do registro não entra)', () => {
+test('o código da planilha vira o id do app; o produto leva o número do registro em "registro"', () => {
   const c = montarCatalogo(linhas());
   assert.equal(c.produtos[0].id, 'P001');
+  assert.equal(typeof c.produtos[0].registro, 'number');
   assert.equal(c.servicos[0].id, 'S01');
   assert.equal(c.imoveis[0].id, 'casa');
   for (const k of ['codigo', 'stareg', 'criadoEm', 'criado_em']) assert.equal(k in c.produtos[0], false, k);
+  // Só o produto leva o registro (o orçamento guarda qual versão do produto foi usada).
+  for (const k of ['servicos', 'imoveis', 'itens', 'tipos', 'regras', 'comodos']) assert.equal('registro' in c[k][0], false, k);
 });
 
 test('buscarLinhas baixa só os registros atuais (stareg A) das 7 tabelas', async () => {

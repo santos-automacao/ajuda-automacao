@@ -54,9 +54,10 @@ function numeroOuTexto(x: unknown): number | string | null {
 const porOrdem = (a: Linha, b: Linha) => a.ordem - b.ordem;
 const porId = (a: Linha, b: Linha) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-/** No banco, "codigo" é o código da planilha (P001) e "id" é o número do registro. No app, o id é o código. */
+/** No banco, "codigo" é o código da planilha (P001) e "id" é o número do registro.
+ *  No app, o id é o código e o número do registro vira "registro". */
 function comCodigo(lista: Linha[]): Linha[] {
-  return lista.map(({ codigo, ...resto }) => ({ ...resto, id: codigo }));
+  return lista.map(({ codigo, id, ...resto }) => ({ ...resto, id: codigo, registro: id }));
 }
 
 export function montarCatalogo(banco: LinhasBanco): Catalogo {
@@ -102,6 +103,8 @@ export function montarCatalogo(banco: LinhasBanco): Catalogo {
     })),
     produtos: [...l.produtos].sort(porId).map((p): Produto => ({
       id: p.id,
+      // Só o produto leva o número do registro (o orçamento guarda qual versão foi usada).
+      registro: p.registro,
       item: p.item,
       tipo: p.tipo,
       marca: p.marca,

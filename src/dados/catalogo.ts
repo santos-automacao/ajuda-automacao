@@ -50,7 +50,11 @@ export interface TipoAparelho {
 }
 
 export interface Produto {
+  /** Código da planilha (P001...). */
   id: string;
+  /** Número do registro no banco (muda quando o produto muda). Só existe quando o catálogo veio
+   *  do banco; o catalogo.json que vai dentro do app não tem. Vai junto no orçamento. */
+  registro?: number;
   item: string;
   tipo: string;
   marca: string;

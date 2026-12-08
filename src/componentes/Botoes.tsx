@@ -2,27 +2,32 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type
 
 import { cores, raio, sombra, TOQUE_MINIMO } from '@/tema';
 
-type Variante = 'primario' | 'secundario' | 'whatsapp';
+/** link = só o texto sublinhado, para ações de menos peso (ex.: "Esqueci a senha", "Sair da conta"). */
+type Variante = 'primario' | 'secundario' | 'whatsapp' | 'link';
 
 const FUNDO: Record<Variante, string> = {
   primario: cores.primaria,
   secundario: cores.cartao,
   whatsapp: cores.whatsapp,
+  link: 'transparent',
 };
 const FUNDO_PRESSIONADO: Record<Variante, string> = {
   primario: cores.primariaPressionada,
   secundario: cores.cartaoSolido,
   whatsapp: '#116A32',
+  link: cores.trilho,
 };
 const COR_TEXTO: Record<Variante, string> = {
   primario: '#FFFFFF',
   secundario: cores.texto,
   whatsapp: '#FFFFFF',
+  link: cores.primaria,
 };
 const COR_DETALHE: Record<Variante, string> = {
   primario: cores.textoSobreEscuro,
   secundario: cores.textoSuave,
   whatsapp: '#FFFFFF',
+  link: cores.textoSuave,
 };
 
 interface BotaoProps {
@@ -63,6 +68,7 @@ export function Botao({ texto, onPress, variante = 'primario', desabilitado, det
         style={[
           s.texto,
           secundario && s.textoSecundario,
+          variante === 'link' && s.textoLink,
           aEsquerda && s.textoEsquerda,
           { color: desabilitado ? '#FFFFFF' : COR_TEXTO[variante] },
           estiloTexto,
@@ -138,6 +144,7 @@ const s = StyleSheet.create({
   aEsquerda: { alignItems: 'flex-start' },
   desabilitado: { backgroundColor: cores.desabilitado, borderColor: cores.desabilitado },
   texto: { fontSize: 18, fontWeight: '800', textAlign: 'center' },
+  textoLink: { fontWeight: '700', textDecorationLine: 'underline' },
   textoSecundario: { fontSize: 17 },
   textoEsquerda: { textAlign: 'left' },
   detalhe: { fontSize: 14, fontWeight: '600', textAlign: 'center' },

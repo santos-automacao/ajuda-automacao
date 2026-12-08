@@ -10,3 +10,10 @@ export async function salvarPdf(html: string): Promise<'ok' | 'bloqueado'> {
   }
   return 'ok';
 }
+
+/** Abre um PDF cujo HTML ainda vai chegar (ex.: buscado no banco). */
+export async function abrirPdf(obterHtml: () => Promise<string | null>): Promise<'ok' | 'bloqueado' | 'sem-dados'> {
+  const html = await obterHtml().catch(() => null);
+  if (!html) return 'sem-dados';
+  return salvarPdf(html);
+}

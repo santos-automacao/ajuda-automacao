@@ -12,6 +12,12 @@ test('iguais: sem diferenças nem avisos', () => {
   assert.deepEqual(compararCatalogos(copia(), copia()), { diferencas: [] });
 });
 
+test('o número do registro (só existe no banco) não conta como diferença', () => {
+  const banco = copia();
+  banco.produtos.forEach((p, n) => { p.registro = 100 + n; });
+  assert.deepEqual(compararCatalogos(banco, planilha), { diferencas: [] });
+});
+
 test('acusa valor diferente e ordem diferente', () => {
   const banco = copia();
   banco.produtos[0].preco = 999;

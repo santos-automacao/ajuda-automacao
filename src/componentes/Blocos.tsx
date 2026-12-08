@@ -1,9 +1,10 @@
 // Blocos de apoio: grade responsiva, avisos, cartões, campos de texto e de valor.
 import { Children, isValidElement, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { formatarNumero, lerReais } from '@/logica/dinheiro';
+import { formatarTelefone, telefoneAoDigitar } from '@/logica/telefone';
 import { cores, LARGURA_DUAS_COLUNAS, raio, sombra } from '@/tema';
 
 import { Ilustracao } from './Ilustracao';
@@ -108,25 +109,47 @@ interface CampoTextoProps {
   rotulo: string;
   valor: string;
   onMudar: (texto: string) => void;
-  tipo?: 'nome' | 'telefone';
+  /** "senha-nova" = criar conta ou trocar senha (o celular oferece guardar a senha). */
+  tipo?: 'nome' | 'telefone' | 'email' | 'senha' | 'senha-nova';
   placeholder?: string;
+  /** Tecla "Entrar/OK" do teclado. */
+  onConfirmar?: () => void;
 }
 
-export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder }: CampoTextoProps) {
+const TECLADO = { nome: 'default', telefone: 'phone-pad', email: 'email-address', senha: 'default', 'senha-nova': 'default' } as const;
+const PREENCHER = { nome: 'name', telefone: 'tel', email: 'email', senha: 'current-password', 'senha-nova': 'new-password' } as const;
+
+export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder, onConfirmar }: CampoTextoProps) {
+  const ehSenha = tipo === 'senha' || tipo === 'senha-nova';
+  const [mostrar, setMostrar] = useState(false);
   return (
     <View style={s.campo}>
       <Text style={s.rotulo}>{rotulo}</Text>
-      <TextInput
-        value={valor}
-        onChangeText={onMudar}
-        placeholder={placeholder}
-        placeholderTextColor={cores.desabilitado}
-        keyboardType={tipo === 'telefone' ? 'phone-pad' : 'default'}
-        autoCapitalize={tipo === 'nome' ? 'words' : 'none'}
-        autoComplete={tipo === 'telefone' ? 'tel' : 'name'}
-        accessibilityLabel={rotulo}
-        style={s.entrada}
-      />
+      <View style={s.linhaEntrada}>
+        <TextInput
+          value={tipo === 'telefone' ? formatarTelefone(valor) : valor}
+          onChangeText={tipo === 'telefone' ? (texto) => onMudar(telefoneAoDigitar(formatarTelefone(valor), texto)) : onMudar}
+          placeholder={placeholder}
+          placeholderTextColor={cores.desabilitado}
+          keyboardType={TECLADO[tipo]}
+          autoCapitalize={tipo === 'nome' ? 'words' : 'none'}
+          autoCorrect={tipo === 'nome'}
+          autoComplete={PREENCHER[tipo]}
+          secureTextEntry={ehSenha && !mostrar}
+          onSubmitEditing={onConfirmar}
+          accessibilityLabel={rotulo}
+          style={[s.entrada, s.entradaFlex]}
+        />
+        {ehSenha ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={mostrar ? 'Esconder a senha' : 'Mostrar a senha'}
+            onPress={() => setMostrar(!mostrar)}
+            style={({ pressed }) => [s.olho, pressed && s.olhoPressionado]}>
+            <Text style={s.olhoTexto}>{mostrar ? '🙈 Esconder' : '👁 Mostrar'}</Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -202,6 +225,19 @@ const s = StyleSheet.create({
     color: cores.texto,
     backgroundColor: cores.campo,
   },
+  linhaEntrada: { flexDirection: 'row', gap: 8 },
+  entradaFlex: { flex: 1, minWidth: 0 },
+  olho: {
+    minHeight: 54,
+    borderWidth: 1,
+    borderColor: cores.bordaControle,
+    borderRadius: raio.campo,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    backgroundColor: cores.campo,
+  },
+  olhoPressionado: { backgroundColor: cores.trilho },
+  olhoTexto: { fontSize: 16, fontWeight: '700', color: cores.primaria },
   valorCaixa: {
     flex: 1,
     flexDirection: 'row',

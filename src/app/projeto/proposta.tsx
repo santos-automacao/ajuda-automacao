@@ -1,7 +1,7 @@
 // Proposta pronta: salvar PDF, enviar no WhatsApp, prévia e guia de instalação.
 // Referência: docs/prototipo/7-proposta.html
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Linking, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -11,34 +11,63 @@ import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
 import { marcaModelo } from '@/dados/catalogo';
 import { useApp, useMarcarTela } from '@/estado/projeto';
+import { useSessao } from '@/estado/sessao';
 import { formatarReais } from '@/logica/dinheiro';
 import { irPara, voltarOu } from '@/logica/navegar';
+import { salvarOrcamento } from '@/logica/nuvem';
 import { salvarPdf } from '@/logica/pdf';
-import { calcularTotais, dataDeHoje, htmlProposta, linkWhatsapp, textoWhatsapp } from '@/logica/proposta';
+import { calcularTotais, dataDeHoje, htmlProposta, linkWhatsapp, montarEnvio, textoWhatsapp } from '@/logica/proposta';
 import { recomendar } from '@/logica/recomendar';
 import { cores } from '@/tema';
 
 type Mensagem = { texto: string; tipo: 'ok' | 'erro' };
 
+type Nuvem = 'guardando' | 'guardado' | 'na-fila';
+
 export default function TelaProposta() {
-  const { estado } = useApp();
+  const { estado, dispatch } = useApp();
+  const { sessao } = useSessao();
   const [mensagem, setMensagem] = useState<Mensagem | null>(null);
+  const [nuvem, setNuvem] = useState<Nuvem>('guardando');
   const { width } = useWindowDimensions();
   useMarcarTela('/projeto/proposta');
   const { projeto, perfil } = estado;
+  const usuario = sessao?.user.id;
+
+  const rec = projeto ? recomendar(projeto) : null;
+  const totais = projeto && rec ? calcularTotais(projeto, perfil, rec) : null;
+  const html = projeto && rec && totais ? htmlProposta(projeto, perfil, rec, totais) : '';
+
+  /** Guarda na conta (ou na fila, sem internet). O banco devolve o número do orçamento. */
+  const guardar = async (enviado: boolean) => {
+    if (!usuario || !projeto || !rec || !totais) return;
+    setNuvem('guardando');
+    const numero = await salvarOrcamento(usuario, montarEnvio(projeto, perfil, rec, totais, html, enviado)).catch(() => null);
+    if (numero) dispatch({ tipo: 'numero', projetoId: projeto.id, numero });
+    setNuvem(numero ? 'guardado' : 'na-fila');
+  };
+  const aoMudarProposta = useEffectEvent(() => guardar(false));
+
+  // Chegou na proposta (ou ela mudou, ex.: recebeu o número): guarda na conta. A espera curta
+  // junta mudanças seguidas num envio só.
+  useEffect(() => {
+    if (!html) return;
+    const espera = setTimeout(aoMudarProposta, 600);
+    return () => clearTimeout(espera);
+  }, [html]);
 
   if (!estado.carregado) return <Carregando />;
-  if (!projeto) return <Redirect href="/" />;
+  if (!projeto || !rec || !totais) return <Redirect href="/" />;
 
-  const rec = recomendar(projeto);
-  const totais = calcularTotais(projeto, perfil, rec);
   const eletricistaCompra = projeto.quemCompra === 'eletricista';
   const linhas = rec.grupos.flatMap((g) => g.linhas);
   const lado = width >= 700;
 
   const pdf = async () => {
     try {
-      const resultado = await salvarPdf(htmlProposta(projeto, perfil, rec, totais));
+      // A janela do PDF abre primeiro (o navegador bloqueia janela aberta depois de esperar a internet).
+      const resultado = await salvarPdf(html);
+      guardar(true);
       if (resultado === 'bloqueado') {
         setMensagem({ tipo: 'erro', texto: 'O navegador bloqueou a janela do PDF. Permita pop-ups para este site e toque de novo.' });
       } else if (Platform.OS === 'web') {
@@ -51,6 +80,13 @@ export default function TelaProposta() {
 
   const whatsapp = () => {
     Linking.openURL(linkWhatsapp(projeto.cliente.telefone, textoWhatsapp(projeto, perfil, rec, totais)));
+    guardar(true);
+  };
+
+  const textoNuvem: Record<Nuvem, string> = {
+    guardando: 'Guardando na sua conta...',
+    guardado: `☁️ Guardado na sua conta${projeto.numero ? ` como orçamento nº ${projeto.numero}` : ''}. Veja em “Meus orçamentos”.`,
+    'na-fila': 'Sem internet agora: o orçamento ficou guardado no aparelho e vai para a sua conta quando a internet voltar.',
   };
 
   return (
@@ -63,7 +99,7 @@ export default function TelaProposta() {
         </View>
         <View style={s.prontaTextos}>
           <Text style={s.prontaTitulo} accessibilityRole="header">
-            Proposta pronta!
+            {projeto.numero ? `Proposta nº ${projeto.numero} pronta!` : 'Proposta pronta!'}
           </Text>
           <Text style={s.prontaTexto}>Salve o PDF e envie para o cliente.</Text>
         </View>
@@ -84,13 +120,19 @@ export default function TelaProposta() {
           {mensagem.texto}
         </Text>
       ) : null}
+      <Text style={[s.nuvem, nuvem === 'na-fila' && s.nuvemFila]} accessibilityLiveRegion="polite">
+        {textoNuvem[nuvem]}
+      </Text>
 
       <TituloSecao>Prévia do PDF</TituloSecao>
       <View style={s.folha}>
         <View style={s.cabecalho}>
           <View style={s.cabecalhoTextos}>
             <Text style={s.folhaTitulo}>Proposta de automação residencial</Text>
-            <Text style={s.data}>{dataDeHoje()}, validade 15 dias</Text>
+            <Text style={s.data}>
+              {projeto.numero ? `Orçamento nº ${projeto.numero}, ` : ''}
+              {dataDeHoje()}, validade 15 dias
+            </Text>
           </View>
           <Ilustracao nome="imovel_casa" tamanho={40} />
         </View>
@@ -135,6 +177,8 @@ export default function TelaProposta() {
 }
 
 const s = StyleSheet.create({
+  nuvem: { fontSize: 14, color: cores.sucessoTexto, fontWeight: '700', textAlign: 'center', lineHeight: 20 },
+  nuvemFila: { color: cores.atencaoTexto },
   pronta: { flexDirection: 'row', alignItems: 'center', gap: 14, flexGrow: 0 },
   okBola: {
     width: 52,
