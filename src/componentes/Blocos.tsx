@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type
 
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { formatarNumero, lerReais } from '@/logica/dinheiro';
+import { formatarTelefone, telefoneAoDigitar } from '@/logica/telefone';
 import { cores, LARGURA_DUAS_COLUNAS, raio, sombra } from '@/tema';
 
 import { Ilustracao } from './Ilustracao';
@@ -126,8 +127,8 @@ export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder,
       <Text style={s.rotulo}>{rotulo}</Text>
       <View style={s.linhaEntrada}>
         <TextInput
-          value={valor}
-          onChangeText={onMudar}
+          value={tipo === 'telefone' ? formatarTelefone(valor) : valor}
+          onChangeText={tipo === 'telefone' ? (texto) => onMudar(telefoneAoDigitar(formatarTelefone(valor), texto)) : onMudar}
           placeholder={placeholder}
           placeholderTextColor={cores.desabilitado}
           keyboardType={TECLADO[tipo]}

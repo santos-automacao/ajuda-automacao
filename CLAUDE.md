@@ -42,11 +42,14 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 - Trabalho na branch **`login-e-orcamentos`** (ainda sem PR): login por e-mail e senha, "Meus orçamentos" na nuvem (nº por eletricista, PDF guardado), fila sem internet, tela "Administração" (só o admin cria contas).
 - No banco já está tudo aplicado: migrações `20261129000000_orcamentos_na_nuvem.sql` e `20261129010000_administrador.sql`, Edge Function `admin-eletricistas` publicada, conta de administrador do dono criada (papel admin, troca a senha no primeiro acesso).
 - Testado no navegador (390 e 1366 px): login, orçamento na nuvem, fila sem internet, outro aparelho, tela de entrar sem "Criar conta".
+- **07/12/2026:** a `main` (visual vidro) foi juntada na `login-e-orcamentos`; "Voltar" no Imóvel, telefone formatado ao digitar e perfil da nuvem que não apaga o do aparelho. O dono testou e aprovou. PR `login-e-orcamentos` → `main` aberto.
+- **Supabase pausa no plano grátis** depois de uns 7 dias sem uso (aconteceu em 07/12/2026; retomar no painel, botão "Retomar projeto"). Despertador no GitHub Actions: `.github/workflows/despertador-supabase.yml` (PR #4), com segredos `PROJETO1_*` já gravados; `PROJETO2_*` esperam os dados do segundo projeto do dono.
+- O repositório continua **público** (decisão do dono, 07/12/2026): nada secreto no código, e a Vercel grátis e o GitHub Pages precisam disso. Passar para privado junto com o plano pago da Vercel, quando gerar receita.
 - **Falta (próxima sessão):**
-  1. O dono testar a tela Administração com a conta dele (entrar → criar senha → cadastrar eletricista de teste → entrar como ele). Depois o Claude confere no banco e apaga o eletricista de teste.
-  2. Conferir no painel: "Allow new users to sign up" desligado e "Confirm email" desligado.
-  3. Site URL / Redirect URLs com o endereço da Vercel (anotar o endereço aqui).
-  4. Abrir o PR `login-e-orcamentos` → `main`.
+  1. Juntar o PR do login e o PR #4 (despertador); rodar o despertador à mão uma vez (Actions → "Run workflow").
+  2. O dono testar a tela Administração (cadastrar eletricista de teste → entrar como ele). Depois o Claude confere no banco e apaga o eletricista de teste.
+  3. Conferir no painel: "Allow new users to sign up" desligado e "Confirm email" desligado.
+  4. Site URL / Redirect URLs com o endereço da Vercel (anotar o endereço aqui).
 - Para continuar em outro computador: `git fetch origin` → `git checkout login-e-orcamentos` → `git pull` → `npm install`.
 
 ## Estado atual (18/11/2026)

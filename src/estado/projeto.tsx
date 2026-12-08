@@ -215,8 +215,20 @@ function redutor(estado: Estado, acao: Acao): Estado {
     case 'numero':
       if (estado.projeto?.id !== acao.projetoId || estado.projeto.numero === acao.numero) return estado;
       return noProjeto(estado, (p) => ({ ...p, numero: acao.numero }));
-    case 'perfilNuvem':
-      return { ...estado, perfil: acao.perfil };
+    case 'perfilNuvem': {
+      // Vale o que está na nuvem, mas campo vazio lá não apaga o que já está no aparelho
+      // (ex.: conta criada sem telefone e o telefone digitado no passo 6).
+      const nuvem = acao.perfil;
+      const local = estado.perfil;
+      return {
+        ...estado,
+        perfil: {
+          nome: nuvem.nome || local.nome,
+          telefone: nuvem.telefone || local.telefone,
+          valores: Object.keys(nuvem.valores).length ? nuvem.valores : local.valores,
+        },
+      };
+    }
   }
 }
 

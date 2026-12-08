@@ -124,3 +124,9 @@ Registro das conversas de planejamento, para continuar o projeto em qualquer com
   - Proposta: a prévia mostra só os equipamentos e o total (o PDF continua completo).
   - Guia: cada aparelho abre e fecha e cada passo é marcado com um toque (a marcação ainda não fica salva no aparelho). O aviso geral "Atenção nesta obra" saiu, como no protótipo; os cuidados de cada aparelho continuam.
   - A fonte Manrope do protótipo ainda não foi trocada (passo separado).
+
+## 07/12/2026 — Ajustes pedidos pelo dono depois do visual vidro
+
+- **Voltar no Imóvel (dono):** a tela do Imóvel (passo 1) ganhou o botão "Voltar" para o Início, igual ao de "Meus orçamentos". Muda o que foi decidido no visual vidro ("No Imóvel não há Voltar").
+- **Telefone formatado enquanto digita (dono):** todo campo de telefone (cliente, eletricista, Administração) vira `(16) 99999-9999` na hora. Fixo com 10 números fica `(16) 3333-4444`. Quem cola "+55 16 ..." tem o 55 tirado. Função em `src/logica/telefone.ts`.
+- **Perfil da nuvem não apaga o do aparelho (Claude):** ao entrar, nome, telefone e valores da nuvem só substituem os do aparelho quando têm conteúdo. Motivo: a conta do administrador foi criada sem telefone, e o telefone sumia do passo 6 a cada entrada. O telefone sobe para a nuvem quando o orçamento chega na Proposta.
