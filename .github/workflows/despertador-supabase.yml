@@ -36,7 +36,7 @@ jobs:
             url: PROJETO1_URL
             chave: PROJETO1_CHAVE
             tabela: PROJETO1_TABELA
-          - projeto: projeto 2
+          - projeto: projeto 2 (volts-eletrica)
             url: PROJETO2_URL
             chave: PROJETO2_CHAVE
             tabela: PROJETO2_TABELA
