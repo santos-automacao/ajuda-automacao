@@ -1,0 +1,64 @@
+# Despertador do Supabase
+#
+# No plano grátis, o Supabase pausa o projeto que fica uns 7 dias sem uso (aconteceu em 07/12/2026).
+# Esta tarefa faz uma consulta simples em cada projeto 3 vezes por semana, para ele nunca ficar parado.
+#
+# Cada projeto precisa de 3 segredos no GitHub (Settings → Secrets and variables → Actions):
+#   PROJETO1_URL     endereço do projeto (https://xxxx.supabase.co)
+#   PROJETO1_CHAVE   chave PÚBLICA (sb_publishable_...). Nunca a chave secreta.
+#   PROJETO1_TABELA  uma tabela que a chave pública consegue ler (ex.: produtos)
+# e o mesmo com PROJETO2_... para o segundo projeto. Projeto sem segredos é pulado.
+#
+# Se o projeto já estiver pausado, a tarefa falha e o GitHub manda um e-mail: aí é só
+# entrar no painel do Supabase e clicar em "Retomar projeto".
+# Para testar na hora: aba Actions → "Despertador do Supabase" → "Run workflow".
+
+name: Despertador do Supabase
+
+on:
+  schedule:
+    # Segunda, quarta e sexta às 12:00 UTC (9:00 em Brasília).
+    - cron: '0 12 * * 1,3,5'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  acordar:
+    name: Acordar ${{ matrix.projeto }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - projeto: projeto 1 (ajuda-automacao-sp)
+            url: PROJETO1_URL
+            chave: PROJETO1_CHAVE
+            tabela: PROJETO1_TABELA
+          - projeto: projeto 2
+            url: PROJETO2_URL
+            chave: PROJETO2_CHAVE
+            tabela: PROJETO2_TABELA
+    steps:
+      - name: Consulta simples no banco
+        env:
+          URL: ${{ secrets[matrix.url] }}
+          CHAVE: ${{ secrets[matrix.chave] }}
+          TABELA: ${{ secrets[matrix.tabela] }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$CHAVE" ] || [ -z "$TABELA" ]; then
+            echo "::warning::${{ matrix.projeto }} ainda sem segredos configurados. Pulando."
+            exit 0
+          fi
+          # Lê 1 linha da tabela: isso passa pelo Postgres e conta como uso do projeto.
+          codigo=$(curl -s -o resposta.txt -w '%{http_code}' --max-time 30 --retry 3 --retry-delay 10 \
+            "$URL/rest/v1/$TABELA?select=*&limit=1" \
+            -H "apikey: $CHAVE" -H "Authorization: Bearer $CHAVE" || echo 000)
+          if [ "$codigo" = "200" ]; then
+            echo "${{ matrix.projeto }} acordado (HTTP 200)."
+          else
+            echo "::error::${{ matrix.projeto }} não respondeu (HTTP $codigo). Ele pode estar pausado: abra o painel do Supabase e clique em 'Retomar projeto'."
+            head -c 300 resposta.txt || true
+            exit 1
+          fi
