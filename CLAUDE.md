@@ -36,26 +36,23 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 - Palavras de eletricista, não de informática ("teclas do interruptor", "fio neutro", "127 V (110)").
 - Funciona sem internet; salva sozinho a cada toque.
 
-## Onde paramos (29/11/2026)
+## Onde paramos (07/12/2026)
 
-- PR #2 (`catalogo-do-banco`) juntado na `main`: o app lê o catálogo do Supabase (com histórico: `id` = registro, `codigo` = código da planilha, `stareg` A/I).
-- Trabalho na branch **`login-e-orcamentos`** (ainda sem PR): login por e-mail e senha, "Meus orçamentos" na nuvem (nº por eletricista, PDF guardado), fila sem internet, tela "Administração" (só o admin cria contas).
-- No banco já está tudo aplicado: migrações `20261129000000_orcamentos_na_nuvem.sql` e `20261129010000_administrador.sql`, Edge Function `admin-eletricistas` publicada, conta de administrador do dono criada (papel admin, troca a senha no primeiro acesso).
-- Testado no navegador (390 e 1366 px): login, orçamento na nuvem, fila sem internet, outro aparelho, tela de entrar sem "Criar conta".
-- **07/12/2026:** a `main` (visual vidro) foi juntada na `login-e-orcamentos`; "Voltar" no Imóvel, telefone formatado ao digitar e perfil da nuvem que não apaga o do aparelho. O dono testou e aprovou. PR `login-e-orcamentos` → `main` aberto.
-- **Supabase pausa no plano grátis** depois de uns 7 dias sem uso (aconteceu em 07/12/2026; retomar no painel, botão "Retomar projeto"). Despertador no GitHub Actions: `.github/workflows/despertador-supabase.yml` (PR #4), com segredos `PROJETO1_*` já gravados; `PROJETO2_*` esperam os dados do segundo projeto do dono.
-- O repositório continua **público** (decisão do dono, 07/12/2026): nada secreto no código, e a Vercel grátis e o GitHub Pages precisam disso. Passar para privado junto com o plano pago da Vercel, quando gerar receita.
+- **Tudo na `main` e publicado:** login por e-mail e senha, "Meus orçamentos" na nuvem (nº por eletricista, PDF guardado), fila sem internet, tela "Administração" (só o admin cria contas), visual vidro, "Voltar" no Imóvel, telefone formatado ao digitar (PRs #3, #4 e #5).
+- **Endereços:** Vercel (principal) https://ajuda-automacao.vercel.app · GitHub Pages (reserva) https://santos-automacao.github.io/ajuda-automacao/. O site pede login: só entra quem o administrador cadastrar.
+- No banco já está tudo aplicado: migrações `20261129000000_orcamentos_na_nuvem.sql` e `20261129010000_administrador.sql`, Edge Function `admin-eletricistas` publicada, conta de administrador do dono criada.
+- **Supabase pausa no plano grátis** depois de uns 7 dias sem uso (aconteceu em 07/12/2026; retomar no painel, botão "Retomar projeto", que a tradução do painel chama de "Projeto de currículo"). **Despertador** no GitHub Actions (`.github/workflows/despertador-supabase.yml`): segunda, quarta e sexta às 9h consulta o `ajuda-automacao-sp` (tabela `produtos`; segredos `PROJETO1_*` no GitHub). Testado em 07/12/2026. Se falhar, o GitHub manda e-mail. O outro projeto da organização (`volts-eletrica`) terá o despertador no repositório dele (decisão do dono, 07/12/2026), não aqui.
+- O repositório continua **público** (decisão do dono, 07/12/2026): nada secreto no código, e a Vercel grátis e o GitHub Pages precisam disso. Passar para privado junto com o plano pago da Vercel, quando gerar receita. Repositório público tem tarefa agendada desligada após 60 dias sem commit (o GitHub avisa por e-mail; religar em Actions → "Enable workflow").
 - **Falta (próxima sessão):**
-  1. Juntar o PR do login e o PR #4 (despertador); rodar o despertador à mão uma vez (Actions → "Run workflow").
-  2. O dono testar a tela Administração (cadastrar eletricista de teste → entrar como ele). Depois o Claude confere no banco e apaga o eletricista de teste.
-  3. Conferir no painel: "Allow new users to sign up" desligado e "Confirm email" desligado.
-  4. Site URL / Redirect URLs com o endereço da Vercel (anotar o endereço aqui).
-- Para continuar em outro computador: `git fetch origin` → `git checkout login-e-orcamentos` → `git pull` → `npm install`.
+  1. Painel do Supabase → Authentication → URL Configuration: `https://ajuda-automacao.vercel.app` em Site URL e Redirect URLs.
+  2. Conferir no painel: "Allow new users to sign up" desligado e "Confirm email" desligado.
+  3. O dono testar a tela Administração (cadastrar eletricista de teste → entrar como ele). Depois o Claude confere no banco e apaga o eletricista de teste.
+- Para continuar em outro computador: `git fetch origin` → `git checkout main` → `git pull` → `npm install`.
 
 ## Estado atual (18/11/2026)
 
 - **Protótipo navegável pronto**, sem banco e sem login.
-  - Vercel (principal, para mandar aos eletricistas): projeto `ajuda-automacao`, publica sozinho a cada push na `main`. Endereço `*.vercel.app`: anotar aqui.
+  - Vercel (principal, para mandar aos eletricistas): projeto `ajuda-automacao`, publica sozinho a cada push na `main`. Endereço: https://ajuda-automacao.vercel.app
   - GitHub Pages (reserva): https://santos-automacao.github.io/ajuda-automacao/ (o repositório agora é da organização `santos-automacao`).
 - Fluxo: Início → Imóvel (só Casa) → Cômodos → Itens por cômodo → Perguntas da instalação → Lista recomendada → Valores → Proposta (PDF + WhatsApp) → Guia de instalação.
 - Regras elétricas R01–R17 implementadas em `src/logica/recomendar.ts` (o dono aprovou as regras em 18/11/2026).
