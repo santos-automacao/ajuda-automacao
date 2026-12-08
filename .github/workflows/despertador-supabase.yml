@@ -7,7 +7,7 @@
 #   PROJETO1_URL     endereço do projeto (https://xxxx.supabase.co)
 #   PROJETO1_CHAVE   chave PÚBLICA (sb_publishable_...). Nunca a chave secreta.
 #   PROJETO1_TABELA  uma tabela que a chave pública consegue ler (ex.: produtos)
-# e o mesmo com PROJETO2_... para o segundo projeto. Projeto sem segredos é pulado.
+# Para outro projeto: criar PROJETO2_... e uma linha nova em "matrix". Projeto sem segredos é pulado.
 #
 # Se o projeto já estiver pausado, a tarefa falha e o GitHub manda um e-mail: aí é só
 # entrar no painel do Supabase e clicar em "Retomar projeto".
@@ -36,10 +36,6 @@ jobs:
             url: PROJETO1_URL
             chave: PROJETO1_CHAVE
             tabela: PROJETO1_TABELA
-          - projeto: projeto 2 (volts-eletrica)
-            url: PROJETO2_URL
-            chave: PROJETO2_CHAVE
-            tabela: PROJETO2_TABELA
     steps:
       - name: Consulta simples no banco
         env:
