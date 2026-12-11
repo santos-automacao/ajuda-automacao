@@ -75,6 +75,7 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
    - **Tarefa futura: ligar a confirmação de e-mail.** Antes de ligar: (a) Site URL e Redirect URLs com o endereço da Vercel (Authentication → URL Configuration); (b) configurar um SMTP próprio (ex.: Resend), porque o e-mail do plano grátis tem limite baixo por hora; (c) testar criar conta → e-mail → link → entrar. O app já trata os dois casos (com e sem confirmação), não precisa mudar código.
 5. Mostrar no app a "opção nacional" de cada tipo de aparelho e os "mais escolhidos pelos eletricistas".
 6. Depois: link para o cliente aprovar, 3 pacotes, Apartamento e Comércio.
+7. **Ideia (10/12/2026): página de apresentação pública** para o eletricista que ainda não conhece o app (hoje quem abre o site cai direto no "Entrar" e não vê nada sem conta). Mostraria o que o app faz e como pedir uma conta ao administrador. Ainda não decidido; conversar antes de fazer.
 
 ## Tecnologia
 
