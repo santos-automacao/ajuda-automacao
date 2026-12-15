@@ -8,7 +8,6 @@ import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { totalComodos, useApp } from '@/estado/projeto';
-import { useSessao } from '@/estado/sessao';
 import { irPara } from '@/logica/navegar';
 import { cores } from '@/tema';
 
@@ -20,9 +19,7 @@ const COMO_FUNCIONA: { desenho: NomeIlustracao; texto: string }[] = [
 
 export default function Inicio() {
   const { estado, dispatch } = useApp();
-  const { sessao, sair, papel } = useSessao();
   const [confirmar, setConfirmar] = useState(false);
-  const [confirmarSair, setConfirmarSair] = useState(false);
 
   if (!estado.carregado) return <Carregando />;
 
@@ -47,7 +44,7 @@ export default function Inicio() {
     : 'O projeto anterior será apagado deste aparelho.';
 
   return (
-    <Tela>
+    <Tela comAbas>
       <Cartao estilo={s.destaque}>
         <Ilustracao nome="imovel_casa" tamanho={120} />
         <Text style={s.titulo} accessibilityRole="header">
@@ -89,30 +86,9 @@ export default function Inicio() {
         </Aviso>
       ) : null}
 
-      <Botao variante="secundario" texto="📋 Meus orçamentos" detalhe="Abrir o PDF dos orçamentos feitos" onPress={() => irPara('/orcamentos')} />
-      {papel === 'admin' ? (
-        <Botao variante="secundario" texto="⚙️ Administração" detalhe="Cadastrar eletricistas" onPress={() => irPara('/admin')} />
-      ) : null}
-
       <Text style={s.nota}>
         O projeto em andamento fica salvo neste aparelho; quando chega na proposta, vai também para a sua conta.
       </Text>
-
-      <View style={s.conta}>
-        <Text style={s.nota}>Conta: {sessao?.user.email}</Text>
-        {confirmarSair ? (
-          <Aviso
-            titulo="Sair da conta neste aparelho?"
-            itens={['Para entrar de novo, você vai precisar do e-mail e da senha.']}>
-            <View style={s.confirmar}>
-              <Botao texto="Sim, sair" onPress={() => sair()} />
-              <Botao variante="secundario" texto="Não, voltar" onPress={() => setConfirmarSair(false)} />
-            </View>
-          </Aviso>
-        ) : (
-          <Botao variante="link" texto="Sair da conta" onPress={() => setConfirmarSair(true)} />
-        )}
-      </View>
     </Tela>
   );
 }
@@ -126,6 +102,5 @@ const s = StyleSheet.create({
   texto: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: '600', color: cores.texto },
   continuar: { minHeight: 70, borderRadius: 26, justifyContent: 'center' },
   confirmar: { gap: 10, marginTop: 8 },
-  conta: { gap: 8, marginTop: 8 },
   nota: { fontSize: 13, lineHeight: 20, color: cores.textoSuave, textAlign: 'center' },
 });

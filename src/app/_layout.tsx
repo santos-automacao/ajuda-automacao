@@ -61,8 +61,7 @@ function Navegacao() {
           contentStyle: { backgroundColor: cores.fundo },
         }}>
         <Stack.Protected guard={logado}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="orcamentos" />
+          <Stack.Screen name="(abas)" />
           <Stack.Screen name="projeto" />
         </Stack.Protected>
         {/* Administração: só a conta de administrador (o servidor confere de novo). */}

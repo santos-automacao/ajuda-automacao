@@ -8,7 +8,6 @@ import { Botao } from '@/componentes/Botoes';
 import { Carregando, Tela } from '@/componentes/Tela';
 import { useSessao } from '@/estado/sessao';
 import { formatarReais } from '@/logica/dinheiro';
-import { voltarOu } from '@/logica/navegar';
 import { listarOrcamentos, pdfDoOrcamento, type ResumoOrcamento } from '@/logica/nuvem';
 import { abrirPdf } from '@/logica/pdf';
 import { cores, fonte, TOQUE_MINIMO } from '@/tema';
@@ -60,9 +59,10 @@ export default function MeusOrcamentos() {
 
   return (
     <Tela
-      titulo="Meus orçamentos"
-      subtitulo="Toque num orçamento para abrir o PDF."
-      voltar={() => voltarOu('/')}>
+      cabecalho="abas"
+      tituloCabecalho="Meus orçamentos"
+      comAbas
+      subtitulo="Toque num orçamento para abrir o PDF.">
       {semInternet ? (
         <Aviso nivel="info" itens={['Sem internet: mostrando a última lista guardada neste aparelho.']}>
           <Botao variante="secundario" texto="Tentar de novo" onPress={() => setRecarregar((n) => n + 1)} />

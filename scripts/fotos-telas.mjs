@@ -69,15 +69,22 @@ function estouros(page) {
   });
 }
 
-/** Rola até o fim a área que rola (o ScrollView do React Native vira uma div com overflow). */
-function rolarAteOFim(page) {
-  return page.evaluate(() => {
-    const roláveis = [...document.querySelectorAll('div')].filter(
+/**
+ * Rola até o fim com a roda do mouse, como uma pessoa (o scrollTo direto na div do
+ * ScrollView não move a tela no react-native-web). Devolve se havia o que rolar.
+ */
+async function rolarAteOFim(page) {
+  const temRolagem = await page.evaluate(() =>
+    [...document.querySelectorAll('div')].some(
       (el) => el.scrollHeight > el.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowY),
-    );
-    roláveis.forEach((el) => el.scrollTo(0, el.scrollHeight));
-    return roláveis.length > 0;
-  });
+    ),
+  );
+  if (temRolagem) {
+    const { width, height } = page.viewportSize();
+    await page.mouse.move(width / 2, height / 2);
+    await page.mouse.wheel(0, 20000);
+  }
+  return temRolagem;
 }
 
 const navegador = await chromium.launch({ channel: 'msedge' });
