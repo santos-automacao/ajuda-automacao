@@ -26,6 +26,8 @@ export const cores = {
   /** Raio da marca e destaques pequenos. */
   destaque: '#F2B700',
   desabilitado: '#B8BEC9',
+  /** Ação que tira algo ("Sair da conta"). */
+  perigo: '#B42318',
   /** Texto claro sobre o azul (detalhe do botão principal, total). */
   textoSobreEscuro: '#DCE7FA',
   sucesso: '#15803D',

@@ -1,8 +1,10 @@
-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
-import { cores, raio, sombra, TOQUE_MINIMO } from '@/tema';
+import { cores, fonte, peso, raio, sombra, TOQUE_MINIMO, TOQUE_PEQUENO } from '@/tema';
 
-/** link = só o texto sublinhado, para ações de menos peso (ex.: "Esqueci a senha", "Sair da conta"). */
+import { Texto } from './Texto';
+
+/** link = só o texto azul, para ações de menos peso (ex.: "Esqueci a senha"). */
 type Variante = 'primario' | 'secundario' | 'whatsapp' | 'link';
 
 const FUNDO: Record<Variante, string> = {
@@ -13,7 +15,7 @@ const FUNDO: Record<Variante, string> = {
 };
 const FUNDO_PRESSIONADO: Record<Variante, string> = {
   primario: cores.primariaPressionada,
-  secundario: cores.cartao,
+  secundario: cores.trilho,
   whatsapp: '#116A32',
   link: cores.trilho,
 };
@@ -43,12 +45,8 @@ interface BotaoProps {
   aEsquerda?: boolean;
 }
 
-/**
- * Botão grande. Principal: escuro, pílula. Secundário: cartão de vidro com cantos de 24.
- * Tamanho e cantos podem mudar por tela (ver docs/prototipo/).
- */
+/** Botão grande. Principal: azul, pílula, 60 px de altura. Secundário: branco com contorno. */
 export function Botao({ texto, onPress, variante = 'primario', desabilitado, detalhe, estilo, estiloTexto, rotulo, aEsquerda }: BotaoProps) {
-  const secundario = variante === 'secundario';
   return (
     <Pressable
       accessibilityRole="button"
@@ -58,27 +56,27 @@ export function Botao({ texto, onPress, variante = 'primario', desabilitado, det
       onPress={onPress}
       style={({ pressed }) => [
         s.botao,
-        secundario && s.secundario,
+        variante === 'secundario' && s.secundario,
+        variante === 'link' && s.link,
         aEsquerda && s.aEsquerda,
         { backgroundColor: pressed ? FUNDO_PRESSIONADO[variante] : FUNDO[variante] },
         desabilitado && s.desabilitado,
         estilo,
       ]}>
-      <Text
+      <Texto
         style={[
           s.texto,
-          secundario && s.textoSecundario,
-          variante === 'link' && s.textoLink,
+          variante !== 'primario' && variante !== 'whatsapp' && s.textoMedio,
           aEsquerda && s.textoEsquerda,
           { color: desabilitado ? '#FFFFFF' : COR_TEXTO[variante] },
           estiloTexto,
         ]}>
         {texto}
-      </Text>
+      </Texto>
       {detalhe ? (
-        <Text style={[s.detalhe, aEsquerda && s.textoEsquerda, { color: desabilitado ? '#FFFFFF' : COR_DETALHE[variante] }]}>
+        <Texto style={[s.detalhe, aEsquerda && s.textoEsquerda, { color: desabilitado ? '#FFFFFF' : COR_DETALHE[variante] }]}>
           {detalhe}
-        </Text>
+        </Texto>
       ) : null}
     </Pressable>
   );
@@ -94,7 +92,7 @@ export function BotaoPequeno({ texto, onPress, desabilitado, rotulo }: { texto: 
       disabled={desabilitado}
       onPress={onPress}
       style={({ pressed }) => [s.pequeno, pressed && s.pequenoPressionado]}>
-      <Text style={[s.pequenoTexto, desabilitado && s.pequenoTextoDesligado]}>{texto}</Text>
+      <Texto style={[s.pequenoTexto, desabilitado && s.pequenoTextoDesligado]}>{texto}</Texto>
     </Pressable>
   );
 }
@@ -122,10 +120,10 @@ export function BotaoOpcao({ texto, detalhe, selecionado, onPress, desabilitado 
         pressed && !selecionado && s.opcaoPressionada,
         desabilitado && s.opcaoDesabilitada,
       ]}>
-      <View style={[s.marca, selecionado && s.marcaSelecionada]} />
+      <View style={[s.marca, selecionado && s.marcaSelecionada]}>{selecionado ? <View style={s.marcaMiolo} /> : null}</View>
       <View style={s.opcaoTextos}>
-        <Text style={s.opcaoTexto}>{texto}</Text>
-        {detalhe ? <Text style={s.opcaoDetalhe}>{detalhe}</Text> : null}
+        <Texto style={s.opcaoTexto}>{texto}</Texto>
+        {detalhe ? <Texto style={s.opcaoDetalhe}>{detalhe}</Texto> : null}
       </View>
     </Pressable>
   );
@@ -141,43 +139,44 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   secundario: { borderRadius: raio.cartao, borderWidth: 1, borderColor: cores.borda, ...sombra },
+  link: { minHeight: TOQUE_PEQUENO, paddingVertical: 6 },
   aEsquerda: { alignItems: 'flex-start' },
   desabilitado: { backgroundColor: cores.desabilitado, borderColor: cores.desabilitado },
-  texto: { fontSize: 18, fontWeight: '800', textAlign: 'center' },
-  textoLink: { fontWeight: '700', textDecorationLine: 'underline' },
-  textoSecundario: { fontSize: 17 },
+  texto: { fontSize: fonte.botao, fontWeight: peso.forte, textAlign: 'center' },
+  textoMedio: { fontWeight: peso.medio },
   textoEsquerda: { textAlign: 'left' },
-  detalhe: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
+  detalhe: { fontSize: fonte.detalhe, textAlign: 'center', marginTop: 2 },
   pequeno: {
-    minHeight: 44,
+    minHeight: TOQUE_PEQUENO,
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderRadius: 22,
     borderWidth: 1,
     borderColor: cores.bordaControle,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    backgroundColor: cores.cartao,
   },
-  pequenoPressionado: { backgroundColor: cores.cartao },
-  pequenoTexto: { fontSize: 15, fontWeight: '700', color: cores.texto },
+  pequenoPressionado: { backgroundColor: cores.trilho },
+  pequenoTexto: { fontSize: fonte.texto, fontWeight: peso.medio, color: cores.primaria },
   pequenoTextoDesligado: { color: cores.textoSuave },
   opcao: {
-    minHeight: 62,
+    minHeight: TOQUE_MINIMO,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
     backgroundColor: cores.cartao,
-    borderRadius: 20,
-    borderWidth: 2,
+    borderRadius: raio.cartao,
+    borderWidth: 1.5,
     borderColor: cores.borda,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  opcaoSelecionada: { borderColor: cores.primaria, backgroundColor: cores.cartao },
-  opcaoPressionada: { backgroundColor: cores.cartao },
+  opcaoSelecionada: { borderColor: cores.primaria, borderWidth: 2, backgroundColor: cores.primariaClara },
+  opcaoPressionada: { backgroundColor: cores.trilho },
   opcaoDesabilitada: { opacity: 0.5 },
-  marca: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: cores.primaria },
-  marcaSelecionada: { backgroundColor: cores.primaria },
+  marca: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: cores.bordaControle, alignItems: 'center', justifyContent: 'center' },
+  marcaSelecionada: { borderColor: cores.primaria },
+  marcaMiolo: { width: 12, height: 12, borderRadius: 6, backgroundColor: cores.primaria },
   opcaoTextos: { flex: 1 },
-  opcaoTexto: { fontSize: 18, fontWeight: '700', color: cores.texto },
-  opcaoDetalhe: { fontSize: 14, color: cores.textoSuave, marginTop: 2 },
+  opcaoTexto: { fontSize: fonte.botao, fontWeight: peso.medio },
+  opcaoDetalhe: { fontSize: fonte.detalhe, color: cores.textoSuave, marginTop: 2 },
 });

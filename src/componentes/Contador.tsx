@@ -1,11 +1,12 @@
 // Contador − / + e o bloco de contagem usado em Cômodos e Itens:
 //   [desenho] / Nome / [ − ] 2 [ + ]
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { NomeIlustracao } from '@/dados/ilustracoes';
-import { cores, raio, sombra } from '@/tema';
+import { cores, fonte, peso, raio, sombra, TOQUE_PEQUENO } from '@/tema';
 
 import { Ilustracao } from './Ilustracao';
+import { Texto } from './Texto';
 
 interface ContadorProps {
   valor: number;
@@ -26,9 +27,9 @@ export function Contador({ valor, onMudar, rotulo, minimo = 0, maximo = 50, espa
         desabilitado={valor <= minimo}
         onPress={() => onMudar(Math.max(minimo, valor - 1))}
       />
-      <Text style={s.valor} accessibilityLabel={`${rotulo}: ${valor}`} accessibilityLiveRegion="polite">
+      <Texto style={s.valor} accessibilityLabel={`${rotulo}: ${valor}`} accessibilityLiveRegion="polite">
         {valor}
-      </Text>
+      </Texto>
       <BotaoRedondo
         simbolo="+"
         principal
@@ -56,7 +57,7 @@ function BotaoRedondo(props: { simbolo: string; rotulo: string; desabilitado: bo
         pressed && (principal ? s.redondoPrincipalPressionado : s.redondoSecundarioPressionado),
         desabilitado && s.redondoDesabilitado,
       ]}>
-      <Text style={[s.simbolo, principal && s.simboloPrincipal]}>{simbolo}</Text>
+      <Texto style={[s.simbolo, principal && s.simboloPrincipal]}>{simbolo}</Texto>
     </Pressable>
   );
 }
@@ -76,11 +77,11 @@ export function LinhaContador({ ilustracao, nome, valor, onMudar }: LinhaProps) 
   return (
     <View style={[s.bloco, valor > 0 && s.blocoAtivo]}>
       <View style={s.blocoTopo}>
-        <Ilustracao nome={ilustracao} tamanho={58} />
+        <Ilustracao nome={ilustracao} tamanho={48} />
         <View style={s.nomeCaixa}>
-          <Text style={s.nome} numberOfLines={2}>
+          <Texto style={s.nome} numberOfLines={2}>
             {nome}
-          </Text>
+          </Texto>
         </View>
       </View>
       <View style={s.contadorEmbaixo}>
@@ -93,14 +94,14 @@ export function LinhaContador({ ilustracao, nome, valor, onMudar }: LinhaProps) 
 const s = StyleSheet.create({
   contador: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   contadorEspalhado: { justifyContent: 'space-between', gap: 0 },
-  valor: { minWidth: 30, textAlign: 'center', fontSize: 22, fontWeight: '800', color: cores.texto },
-  redondo: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  valor: { minWidth: 30, textAlign: 'center', fontSize: 20, fontWeight: peso.forte, fontVariant: ['tabular-nums'] },
+  redondo: { width: TOQUE_PEQUENO, height: TOQUE_PEQUENO, borderRadius: TOQUE_PEQUENO / 2, alignItems: 'center', justifyContent: 'center' },
   redondoPrincipal: { backgroundColor: cores.primaria },
   redondoPrincipalPressionado: { backgroundColor: cores.primariaPressionada },
-  redondoSecundario: { backgroundColor: 'rgba(255, 255, 255, 0.8)', borderWidth: 1, borderColor: cores.bordaControle },
-  redondoSecundarioPressionado: { backgroundColor: cores.cartao },
+  redondoSecundario: { backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.bordaControle },
+  redondoSecundarioPressionado: { backgroundColor: cores.trilho },
   redondoDesabilitado: { opacity: 0.4 },
-  simbolo: { fontSize: 24, fontWeight: '700', lineHeight: 26, color: cores.texto },
+  simbolo: { fontSize: 22, fontWeight: peso.forte, lineHeight: 24 },
   simboloPrincipal: { color: '#FFFFFF' },
   bloco: {
     flex: 1,
@@ -109,12 +110,12 @@ const s = StyleSheet.create({
     backgroundColor: cores.cartao,
     borderRadius: raio.cartao,
     borderWidth: 2,
-    borderColor: cores.borda,
+    borderColor: cores.cartao,
     ...sombra,
   },
-  blocoAtivo: { borderColor: cores.primaria, backgroundColor: cores.cartao },
+  blocoAtivo: { borderColor: cores.primaria, backgroundColor: cores.primariaClara },
   blocoTopo: { alignItems: 'center', gap: 6 },
   nomeCaixa: { minHeight: 40, justifyContent: 'center' },
-  nome: { fontSize: 16, fontWeight: '800', lineHeight: 19, color: cores.texto, textAlign: 'center' },
+  nome: { fontSize: fonte.texto, fontWeight: peso.medio, lineHeight: 19, textAlign: 'center' },
   contadorEmbaixo: { marginTop: 'auto' },
 });

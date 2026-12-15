@@ -134,7 +134,7 @@ export function Tela({
 /** Raio amarelo da marca. */
 function Raio() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={20} height={20} viewBox="0 0 24 24" aria-hidden>
       <Path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill={cores.destaque} />
     </Svg>
   );
@@ -144,7 +144,7 @@ function Progresso({ passo }: { passo: number }) {
   const { width } = useWindowDimensions();
   const mostrarNomes = width >= 700;
   return (
-    <View style={s.segmentos} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={s.segmentos} aria-hidden>
       {PASSOS.map((nome, i) => (
         <View key={nome} style={s.segmento}>
           <View style={[s.barrinha, i < passo && s.barrinhaFeita]} />
