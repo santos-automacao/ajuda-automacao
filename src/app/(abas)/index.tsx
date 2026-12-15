@@ -1,15 +1,16 @@
-// Início — referência: docs/prototipo/0-inicio.html
+// Início: saudação curta, continuar/começar projeto e "Como funciona" (spec 2026-12-11-visual-novo).
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Aviso, Cartao } from '@/componentes/Blocos';
+import { Aviso, Cartao, TituloSecao } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { totalComodos, useApp } from '@/estado/projeto';
 import { irPara } from '@/logica/navegar';
-import { cores } from '@/tema';
+import { cores, entrelinha, fonte, raio } from '@/tema';
 
 const COMO_FUNCIONA: { desenho: NomeIlustracao; texto: string }[] = [
   { desenho: 'comodo_sala', texto: 'Toque nos desenhos e use − e +.' },
@@ -44,24 +45,7 @@ export default function Inicio() {
     : 'O projeto anterior será apagado deste aparelho.';
 
   return (
-    <Tela comAbas>
-      <Cartao estilo={s.destaque}>
-        <Ilustracao nome="imovel_casa" tamanho={120} />
-        <Text style={s.titulo} accessibilityRole="header">
-          Automação da casa do seu cliente
-        </Text>
-        <Text style={s.subtitulo}>Planeje em 6 passos e envie a proposta em PDF.</Text>
-      </Cartao>
-
-      <Cartao estilo={s.lista}>
-        {COMO_FUNCIONA.map(({ desenho, texto }) => (
-          <View key={texto} style={s.linha}>
-            <Ilustracao nome={desenho} tamanho={40} />
-            <Text style={s.texto}>{texto}</Text>
-          </View>
-        ))}
-      </Cartao>
-
+    <Tela comAbas titulo="Automação da casa do seu cliente" subtitulo="Planeje em 6 passos e envie a proposta em PDF.">
       {!anterior ? <Botao texto="Começar projeto novo" onPress={comecar} /> : null}
 
       {anterior && !confirmar ? (
@@ -86,21 +70,28 @@ export default function Inicio() {
         </Aviso>
       ) : null}
 
-      <Text style={s.nota}>
+      <TituloSecao>Como funciona</TituloSecao>
+      <Cartao estilo={s.lista}>
+        {COMO_FUNCIONA.map(({ desenho, texto }) => (
+          <View key={texto} style={s.linha}>
+            <Ilustracao nome={desenho} tamanho={32} />
+            <Texto style={s.texto}>{texto}</Texto>
+          </View>
+        ))}
+      </Cartao>
+
+      <Texto style={s.nota}>
         O projeto em andamento fica salvo neste aparelho; quando chega na proposta, vai também para a sua conta.
-      </Text>
+      </Texto>
     </Tela>
   );
 }
 
 const s = StyleSheet.create({
-  destaque: { alignItems: 'center', gap: 10, paddingVertical: 22, paddingHorizontal: 18 },
-  titulo: { fontSize: 26, fontWeight: '800', lineHeight: 31, color: cores.texto, textAlign: 'center' },
-  subtitulo: { fontSize: 16, lineHeight: 23, color: cores.textoSuave, textAlign: 'center' },
-  lista: { gap: 14, padding: 18 },
+  lista: { gap: 12, flexGrow: 0 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  texto: { flex: 1, fontSize: 16, lineHeight: 22, fontWeight: '600', color: cores.texto },
-  continuar: { minHeight: 70, borderRadius: 26, justifyContent: 'center' },
+  texto: { flex: 1, lineHeight: entrelinha.texto },
+  continuar: { borderRadius: raio.cartao, paddingVertical: 14 },
   confirmar: { gap: 10, marginTop: 8 },
-  nota: { fontSize: 13, lineHeight: 20, color: cores.textoSuave, textAlign: 'center' },
+  nota: { fontSize: fonte.detalhe, lineHeight: 19, color: cores.textoSuave, textAlign: 'center' },
 });
