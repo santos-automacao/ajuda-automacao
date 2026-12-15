@@ -5,9 +5,10 @@ import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { formatarNumero, lerReais } from '@/logica/dinheiro';
 import { formatarTelefone, telefoneAoDigitar } from '@/logica/telefone';
-import { cores, LARGURA_DUAS_COLUNAS, raio, sombra } from '@/tema';
+import { cores, LARGURA_DUAS_COLUNAS, LIMITE_LETRA_SISTEMA, raio, sombra } from '@/tema';
 
 import { Ilustracao } from './Ilustracao';
+import { estiloEntrada } from './Texto';
 
 /** Uma coluna no celular, duas no notebook. */
 export function Grade({ children }: { children: ReactNode }) {
@@ -127,6 +128,7 @@ export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder,
       <Text style={s.rotulo}>{rotulo}</Text>
       <View style={s.linhaEntrada}>
         <TextInput
+          maxFontSizeMultiplier={LIMITE_LETRA_SISTEMA}
           value={tipo === 'telefone' ? formatarTelefone(valor) : valor}
           onChangeText={tipo === 'telefone' ? (texto) => onMudar(telefoneAoDigitar(formatarTelefone(valor), texto)) : onMudar}
           placeholder={placeholder}
@@ -161,6 +163,7 @@ export function CampoValor({ valor, onMudar, rotulo }: { valor: number | null; o
     <View style={s.valorCaixa}>
       <Text style={s.prefixo}>R$</Text>
       <TextInput
+        maxFontSizeMultiplier={LIMITE_LETRA_SISTEMA}
         value={texto}
         onChangeText={(t) => {
           setTexto(t);
@@ -187,7 +190,7 @@ const s = StyleSheet.create({
     backgroundColor: cores.cartao,
     borderRadius: raio.cartao,
     borderWidth: 1,
-    borderColor: cores.bordaVidro,
+    borderColor: cores.borda,
     padding: 16,
     gap: 12,
     flexGrow: 1,
@@ -221,8 +224,7 @@ const s = StyleSheet.create({
     borderColor: cores.bordaControle,
     borderRadius: raio.campo,
     paddingHorizontal: 14,
-    fontSize: 17,
-    color: cores.texto,
+    ...estiloEntrada,
     backgroundColor: cores.campo,
   },
   linhaEntrada: { flexDirection: 'row', gap: 8 },
@@ -251,5 +253,5 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
   },
   prefixo: { fontSize: 14, fontWeight: '800', color: cores.textoSuave },
-  valorEntrada: { flex: 1, minWidth: 0, height: 48, padding: 0, fontSize: 17, fontWeight: '700', color: cores.texto },
+  valorEntrada: { flex: 1, minWidth: 0, height: 48, padding: 0, ...estiloEntrada, fontWeight: '700' },
 });

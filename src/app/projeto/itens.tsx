@@ -107,7 +107,7 @@ const s = StyleSheet.create({
     paddingRight: 14,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: cores.bordaVidro,
+    borderColor: cores.borda,
     backgroundColor: cores.cartao,
   },
   chipAtual: { borderColor: cores.primaria, backgroundColor: cores.primaria },

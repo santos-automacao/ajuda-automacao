@@ -1,82 +1,108 @@
-// Cores, tamanhos e medidas do app.
-// Público: eletricistas, inclusive os mais velhos — letras grandes, alto contraste e botões grandes.
-// Visual "vidro" (dez/2026): fundo claro em tons pastel, cartões brancos meio transparentes,
-// botão principal escuro e arredondado. Ver docs/decisoes.md (07/12/2026).
+// Cores, letras, medidas e movimento do app. Telas e componentes só usam o que está aqui.
+// Visual claro (dez/2026): fundo cinza bem claro, cartões brancos, uma cor forte (azul),
+// letra Source Sans 3 em tamanho médio. Ver docs/superpowers/specs/2026-12-11-visual-novo-design.md.
+// Público: eletricistas, inclusive os mais velhos — letra legível, contraste alto e botões grandes.
+// Este arquivo não importa nada: o teste (scripts/testes/tema.test.mjs) roda no Node.
 
 export const cores = {
-  /** Cor de fundo por baixo das manchas pastel (ver FundoVidro em Tela.tsx). */
-  fundo: '#F4EEFB',
-  /** Cartão de vidro: branco meio transparente sobre o fundo pastel. */
-  cartao: 'rgba(255, 255, 255, 0.72)',
-  /** Branco cheio: item escolhido, campos de digitar, folha do PDF. */
-  cartaoSolido: '#FFFFFF',
-  /** Borda clara dos cartões de vidro. */
-  bordaVidro: '#FFFFFF',
-  texto: '#1F1B2E',
-  textoSuave: '#5E5975',
-  /** Borda de campos e cartões que precisam de contorno visível. */
-  borda: '#DDD5EA',
-  primaria: '#1F1B2E',
-  primariaPressionada: '#3A3452',
-  /** Fundo do que está escolhido (cartão branco com borda escura). */
-  primariaClara: '#FFFFFF',
+  fundo: '#F3F4F7',
+  /** Cartões, barra de abas, cabeçalho, campos. */
+  cartao: '#FFFFFF',
+  texto: '#1B1F29',
+  /** Detalhes, rótulos e ícones de linha. */
+  textoSuave: '#5F6675',
+  /** Contorno de campos e divisórias. */
+  borda: '#E4E7EC',
+  /** Contorno de botões pequenos e do − / +. */
+  bordaControle: '#D5D9E0',
+  divisoria: '#EEF0F3',
+  /** Fundo de algo apertado e trilho do seletor de duas opções. */
+  trilho: '#EEF0F3',
+  campo: '#FFFFFF',
+  primaria: '#1565D8',
+  primariaPressionada: '#0F4FB0',
+  /** Fundo do que está escolhido: bloco, aba ativa, selo. */
+  primariaClara: '#E8F0FC',
+  /** Raio da marca e destaques pequenos. */
   destaque: '#F2B700',
+  desabilitado: '#B8BEC9',
+  /** Texto claro sobre o azul (detalhe do botão principal, total). */
+  textoSobreEscuro: '#DCE7FA',
   sucesso: '#15803D',
-  sucessoClaro: '#DDF5E4',
-  whatsapp: '#15803D',
-  atencaoTexto: '#6B4A00',
-  atencaoFundo: 'rgba(255, 244, 214, 0.95)',
-  atencaoBorda: '#F2B700',
-  infoFundo: 'rgba(228, 233, 255, 0.85)',
-  infoBorda: '#C7D0F5',
-  desabilitado: '#B9B2CF',
-  /** Texto das linhas dentro do aviso amarelo. */
-  atencaoCorpo: '#5C4300',
-  /** Texto claro sobre o fundo escuro (detalhe do botão principal, total). */
-  textoSobreEscuro: '#D9D5E8',
-  /** Contorno fino de campos e botões pequenos (− , Trocar). */
-  bordaControle: 'rgba(31, 27, 46, 0.15)',
-  /** Linha que separa os serviços. */
-  divisoria: 'rgba(31, 27, 46, 0.08)',
-  /** Fundo do seletor de duas opções ("Quem compra"). */
-  trilho: 'rgba(31, 27, 46, 0.06)',
-  /** Fundo dos campos de digitar. */
-  campo: 'rgba(255, 255, 255, 0.9)',
-  /** Bloco sem nada escolhido (cômodos, itens, respostas). */
-  blocoVazio: 'rgba(255, 255, 255, 0.6)',
+  sucessoClaro: '#E7F7EC',
   sucessoTexto: '#166534',
   sucessoTextoForte: '#14532D',
   sucessoBorda: '#86D19B',
   sucessoFundoPasso: '#E7F7EC',
+  whatsapp: '#15803D',
+  atencaoTexto: '#6B4A00',
+  atencaoFundo: '#FFF6DB',
+  atencaoBorda: '#F2C94C',
+  atencaoCorpo: '#5C4300',
+  infoFundo: '#EEF3FD',
+  infoBorda: '#C9D8F5',
   seloAtencaoFundo: '#FFF1CC',
   seloAtencaoTexto: '#7A5200',
-  seloInfoFundo: '#E4E9FF',
-  seloInfoTexto: '#3949AB',
+  seloInfoFundo: '#E8F0FC',
+  seloInfoTexto: '#0F4FB0',
 };
 
-/** Manchas de cor do fundo (rosa, azul e lilás). */
-export const manchas = { rosa: '#F6D5F0', azul: '#CFE0FF', lilas: '#DCD3FF' };
+/** Nome da família carregada em src/app/_layout.tsx (pesos 400, 600 e 700). */
+export const FAMILIA = 'SourceSans3';
 
 export const fonte = {
-  tituloGrande: 32,
-  titulo: 26,
-  subtitulo: 18,
-  texto: 18,
-  pequeno: 15,
-  botao: 20,
+  /** Título centralizado no cabeçalho ("Meus orçamentos"). */
+  tituloTela: 18,
+  /** Pergunta do passo, título grande do conteúdo. */
+  pergunta: 22,
+  tituloCartao: 17,
+  texto: 15,
+  /** Detalhes e rótulos de campo. */
+  detalhe: 13,
+  botao: 16,
+  /** Nome embaixo do ícone da aba (a única letra de 12). */
+  aba: 12,
 };
 
-export const espaco = { p: 8, m: 16, g: 24 };
+export const peso = { normal: '400', medio: '600', forte: '700' } as const;
 
-export const raio = { cartao: 24, item: 22, botao: 30, campo: 16 };
+export const entrelinha = { texto: 21, pergunta: 27 };
 
+/** A letra acompanha o ajuste do celular até 1,3 vez (spec: letra do sistema maior). */
+export const LIMITE_LETRA_SISTEMA = 1.3;
+
+export const espaco = { lateral: 16, entreCartoes: 12, dentroCartao: 16 };
+
+export const raio = { cartao: 16, botao: 30, campo: 12, aba: 999 };
+
+export const sombra = { boxShadow: '0 1px 3px rgba(16, 24, 40, 0.06)' } as const;
+/** Barra de abas flutuante e barra do Voltar/Continuar. */
+export const sombraBarra = { boxShadow: '0 4px 16px rgba(16, 24, 40, 0.10)' } as const;
+
+/** Altura mínima do botão principal (dedo grande, celular na mão). */
+export const TOQUE_MINIMO = 60;
+/** Menor área de toque de qualquer coisa (✕, −, +, "Mostrar"). */
+export const TOQUE_PEQUENO = 44;
+/** Altura mínima de cada aba da barra de baixo. */
+export const ALTURA_ABA = 56;
 /** Largura máxima do conteúdo no notebook. */
 export const LARGURA_MAXIMA = 880;
+/** Largura máxima da barra de abas no notebook. */
+export const LARGURA_BARRA_ABAS = 480;
 /** A partir desta largura, as listas usam duas colunas. */
 export const LARGURA_DUAS_COLUNAS = 900;
-/** Altura mínima de qualquer botão (dedo grande, celular na mão). */
-export const TOQUE_MINIMO = 60;
 
-export const sombra = { boxShadow: '0 8px 24px rgba(90, 60, 150, 0.10)' } as const;
-/** Sombra mais leve dos blocos de contagem (cômodos e itens). */
-export const sombraBloco = { boxShadow: '0 6px 18px rgba(90, 60, 150, 0.08)' } as const;
+/**
+ * Movimento (regras do Emil Kowalski): curto, com motivo, nunca mais de 300 ms.
+ * Durações em ms; curvaSaida = Easing.bezier(...curvaSaida).
+ */
+export const movimento = {
+  toque: 120,
+  rapido: 150,
+  aviso: 200,
+  aba: 250,
+  progresso: 300,
+  sequencia: 40,
+  escalaToque: 0.97,
+  curvaSaida: [0.23, 1, 0.32, 1] as const,
+};

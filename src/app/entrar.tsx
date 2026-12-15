@@ -100,6 +100,6 @@ export default function Entrar() {
 
 const s = StyleSheet.create({
   topo: { alignItems: 'center', paddingVertical: 20 },
-  marca: { fontSize: fonte.subtitulo + 2, fontWeight: '800', color: cores.primaria },
-  nota: { fontSize: fonte.pequeno, color: cores.textoSuave, textAlign: 'center', lineHeight: 21 },
+  marca: { fontSize: fonte.tituloCartao + 2, fontWeight: '800', color: cores.primaria },
+  nota: { fontSize: fonte.detalhe, color: cores.textoSuave, textAlign: 'center', lineHeight: 21 },
 });

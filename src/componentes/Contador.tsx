@@ -3,7 +3,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { NomeIlustracao } from '@/dados/ilustracoes';
-import { cores, raio, sombraBloco } from '@/tema';
+import { cores, raio, sombra } from '@/tema';
 
 import { Ilustracao } from './Ilustracao';
 
@@ -98,7 +98,7 @@ const s = StyleSheet.create({
   redondoPrincipal: { backgroundColor: cores.primaria },
   redondoPrincipalPressionado: { backgroundColor: cores.primariaPressionada },
   redondoSecundario: { backgroundColor: 'rgba(255, 255, 255, 0.8)', borderWidth: 1, borderColor: cores.bordaControle },
-  redondoSecundarioPressionado: { backgroundColor: cores.cartaoSolido },
+  redondoSecundarioPressionado: { backgroundColor: cores.cartao },
   redondoDesabilitado: { opacity: 0.4 },
   simbolo: { fontSize: 24, fontWeight: '700', lineHeight: 26, color: cores.texto },
   simboloPrincipal: { color: '#FFFFFF' },
@@ -106,13 +106,13 @@ const s = StyleSheet.create({
     flex: 1,
     gap: 10,
     padding: 12,
-    backgroundColor: cores.blocoVazio,
-    borderRadius: raio.item,
+    backgroundColor: cores.cartao,
+    borderRadius: raio.cartao,
     borderWidth: 2,
-    borderColor: cores.bordaVidro,
-    ...sombraBloco,
+    borderColor: cores.borda,
+    ...sombra,
   },
-  blocoAtivo: { borderColor: cores.primaria, backgroundColor: cores.cartaoSolido },
+  blocoAtivo: { borderColor: cores.primaria, backgroundColor: cores.cartao },
   blocoTopo: { alignItems: 'center', gap: 6 },
   nomeCaixa: { minHeight: 40, justifyContent: 'center' },
   nome: { fontSize: 16, fontWeight: '800', lineHeight: 19, color: cores.texto, textAlign: 'center' },

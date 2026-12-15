@@ -124,10 +124,10 @@ const s = StyleSheet.create({
   linhaPressionada: { backgroundColor: cores.primariaClara, borderColor: cores.primaria },
   icone: { fontSize: 30 },
   meio: { flex: 1, gap: 2 },
-  numero: { fontSize: fonte.pequeno, fontWeight: '800', color: cores.primaria },
+  numero: { fontSize: fonte.detalhe, fontWeight: '800', color: cores.primaria },
   cliente: { fontSize: fonte.texto + 1, fontWeight: '700', color: cores.texto },
-  data: { fontSize: fonte.pequeno, color: cores.textoSuave },
+  data: { fontSize: fonte.detalhe, color: cores.textoSuave },
   direita: { alignItems: 'flex-end', gap: 4 },
   valor: { fontSize: fonte.texto + 1, fontWeight: '800', color: cores.texto },
-  abrir: { fontSize: fonte.pequeno, fontWeight: '700', color: cores.primaria },
+  abrir: { fontSize: fonte.detalhe, fontWeight: '700', color: cores.primaria },
 });

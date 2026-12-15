@@ -176,9 +176,9 @@ export default function Administracao() {
 }
 
 const s = StyleSheet.create({
-  dica: { fontSize: fonte.pequeno, color: cores.textoSuave },
+  dica: { fontSize: fonte.detalhe, color: cores.textoSuave },
   mensagem: {
-    fontSize: fonte.pequeno,
+    fontSize: fonte.detalhe,
     color: cores.texto,
     backgroundColor: cores.cartao,
     borderRadius: 10,
@@ -187,6 +187,6 @@ const s = StyleSheet.create({
   },
   cabeca: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   nome: { fontSize: fonte.texto + 1, fontWeight: '800', color: cores.texto },
-  linha: { fontSize: fonte.pequeno + 1, color: cores.textoSuave },
+  linha: { fontSize: fonte.detalhe + 1, color: cores.textoSuave },
   troca: { gap: 10 },
 });

@@ -15,7 +15,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { cores, LARGURA_MAXIMA, manchas, TOQUE_MINIMO } from '@/tema';
+import { cores, LARGURA_MAXIMA, TOQUE_MINIMO } from '@/tema';
 
 export const PASSOS = ['Imóvel', 'Cômodos', 'Itens', 'Instalação', 'Lista', 'Valores'];
 
@@ -162,16 +162,16 @@ export function FundoVidro() {
       <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
         <Defs>
           <RadialGradient id="mancha1" cx="15" cy="8" r="55" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={manchas.rosa} stopOpacity="1" />
-            <Stop offset="1" stopColor={manchas.rosa} stopOpacity="0" />
+            <Stop offset="0" stopColor={cores.fundo} stopOpacity="1" />
+            <Stop offset="1" stopColor={cores.fundo} stopOpacity="0" />
           </RadialGradient>
           <RadialGradient id="mancha2" cx="92" cy="32" r="60" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={manchas.azul} stopOpacity="1" />
-            <Stop offset="1" stopColor={manchas.azul} stopOpacity="0" />
+            <Stop offset="0" stopColor={cores.fundo} stopOpacity="1" />
+            <Stop offset="1" stopColor={cores.fundo} stopOpacity="0" />
           </RadialGradient>
           <RadialGradient id="mancha3" cx="30" cy="98" r="65" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={manchas.lilas} stopOpacity="1" />
-            <Stop offset="1" stopColor={manchas.lilas} stopOpacity="0" />
+            <Stop offset="0" stopColor={cores.fundo} stopOpacity="1" />
+            <Stop offset="1" stopColor={cores.fundo} stopOpacity="0" />
           </RadialGradient>
         </Defs>
         <Rect x="0" y="0" width="100" height="100" fill={cores.fundo} />
@@ -226,10 +226,10 @@ const s = StyleSheet.create({
     paddingHorizontal: 22,
     borderRadius: 29,
     borderWidth: 1,
-    borderColor: cores.bordaVidro,
+    borderColor: cores.borda,
     backgroundColor: cores.cartao,
   },
-  voltarPressionado: { backgroundColor: cores.cartaoSolido },
+  voltarPressionado: { backgroundColor: cores.cartao },
   voltarTexto: { fontSize: 17, fontWeight: '700', color: cores.texto },
   continuar: {
     minHeight: TOQUE_MINIMO,

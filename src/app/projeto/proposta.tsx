@@ -207,7 +207,7 @@ const s = StyleSheet.create({
   },
   mensagemErro: { backgroundColor: cores.atencaoFundo, color: cores.atencaoTexto },
   folha: {
-    backgroundColor: cores.cartaoSolido,
+    backgroundColor: cores.cartao,
     borderRadius: 20,
     padding: 18,
     gap: 12,

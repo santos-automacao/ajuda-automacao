@@ -110,7 +110,7 @@ const s = StyleSheet.create({
   cartao: {
     borderRadius: raio.cartao,
     borderWidth: 2,
-    borderColor: cores.bordaVidro,
+    borderColor: cores.borda,
     backgroundColor: cores.cartao,
     overflow: 'hidden',
     ...sombra,
@@ -143,7 +143,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: raio.campo,
     borderWidth: 1,
-    borderColor: cores.bordaVidro,
+    borderColor: cores.borda,
     backgroundColor: 'rgba(255, 255, 255, 0.75)',
   },
   passoFeito: { borderColor: cores.sucessoBorda, backgroundColor: cores.sucessoFundoPasso },

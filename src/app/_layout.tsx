@@ -2,15 +2,41 @@
 // sem conta, só a tela "entrar" abre; com conta, o resto do app.
 // Comparando com C#: o Stack.Protected faz o papel do [Authorize] nos controllers —
 // tentou abrir uma tela protegida sem estar logado, vai para a tela que pode abrir.
+import { SourceSans3_400Regular } from '@expo-google-fonts/source-sans-3/400Regular';
+import { SourceSans3_600SemiBold } from '@expo-google-fonts/source-sans-3/600SemiBold';
+import { SourceSans3_700Bold } from '@expo-google-fonts/source-sans-3/700Bold';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
 import { Carregando } from '@/componentes/Tela';
 import { ProvedorProjeto } from '@/estado/projeto';
 import { ProvedorSessao, useSessao } from '@/estado/sessao';
-import { cores } from '@/tema';
+import { cores, FAMILIA } from '@/tema';
+
+SplashScreen.preventAutoHideAsync();
 
 export default function Layout() {
+  // Fonte do app (Source Sans 3). Se não carregar (sem internet na primeira visita ao site),
+  // o app abre assim mesmo, com a fonte do sistema.
+  const [carregada, erro] = useFonts([
+    {
+      fontFamily: FAMILIA,
+      fontDefinitions: [
+        { path: SourceSans3_400Regular, weight: 400 },
+        { path: SourceSans3_600SemiBold, weight: 600 },
+        { path: SourceSans3_700Bold, weight: 700 },
+      ],
+    },
+  ]);
+  const pronta = carregada || !!erro;
+  useEffect(() => {
+    if (pronta) SplashScreen.hideAsync();
+  }, [pronta]);
+  if (!pronta) return null;
+
   return (
     <ProvedorSessao>
       <StatusBar style="dark" />
