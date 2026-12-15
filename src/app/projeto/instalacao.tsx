@@ -46,7 +46,11 @@ export default function TelaInstalacao() {
   const abertoAgora = aberto === undefined ? (tipos[0]?.tipo.id ?? null) : aberto;
 
   return (
-    <Tela titulo="Guia de instalação" subtitulo="Toque em cada passo quando terminar." voltar={() => voltarOu('/projeto/proposta')}>
+    <Tela
+      cabecalho="fechar"
+      tituloCabecalho="Guia de instalação"
+      subtitulo="Toque em cada passo quando terminar."
+      voltar={() => voltarOu('/projeto/proposta')}>
       {tipos.map(({ tipo, linhas }) => {
         const quantidade = linhas.reduce((soma, l) => soma + l.quantidade, 0);
         const produtos = [...new Set(linhas.map((l) => (l.produto ? marcaModelo(l.produto) : 'a definir')))];

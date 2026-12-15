@@ -109,7 +109,11 @@ export default function Administracao() {
   }
 
   return (
-    <Tela titulo="Administração" subtitulo="Cadastre os eletricistas que vão usar o app." voltar={() => voltarOu('/')}>
+    <Tela
+      cabecalho="voltar"
+      tituloCabecalho="Administração"
+      aoVoltarTopo={() => voltarOu('/conta')}
+      subtitulo="Cadastre os eletricistas que vão usar o app.">
       <TituloSecao>Cadastrar eletricista</TituloSecao>
       {criado ? (
         <EnviarAcesso acesso={criado} titulo={`Conta criada para ${criado.nome}!`} onFechar={() => setCriado(null)} />

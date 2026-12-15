@@ -90,7 +90,12 @@ export default function TelaProposta() {
   };
 
   return (
-    <Tela voltar={() => voltarOu('/projeto/valores')} continuar={() => router.replace('/')} textoContinuar="Início">
+    <Tela
+      cabecalho="fechar"
+      tituloCabecalho="Proposta"
+      voltar={() => voltarOu('/projeto/valores')}
+      continuar={() => router.replace('/')}
+      textoContinuar="Início">
       <Cartao estilo={s.pronta}>
         <View style={s.okBola}>
           <Svg width={28} height={28} viewBox="0 0 24 24" fill="none">

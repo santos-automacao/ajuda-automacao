@@ -1,27 +1,51 @@
-// Estrutura comum de todas as telas (igual ao protótipo em docs/prototipo/):
-// cabeçalho fixo com a marca e o progresso, conteúdo que rola e barra embaixo
-// com "Voltar" e "Continuar" sempre no mesmo lugar.
+// Estrutura comum de todas as telas: cabeçalho branco fixo, conteúdo que rola (fundo cinza claro)
+// e, nos passos do orçamento, a barra de baixo com "Voltar" e "Continuar" sempre no mesmo lugar.
+// Cabeçalhos (spec 2026-12-11-visual-novo):
+//   marca  = raio + "Ajuda Automação" (Início, Entrar, Nova senha)
+//   abas   = título centralizado (Meus orçamentos, Minha conta)
+//   passo  = ✕ + "Passo 2 de 6" + barra de progresso (passos 1 a 6)
+//   fechar = ✕ + título (Proposta, Guia de instalação)
+//   voltar = ‹ + título (Administração)
 import { useEffect, useRef, type ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
-import { cores, LARGURA_MAXIMA, TOQUE_MINIMO } from '@/tema';
+import { sairDoProjeto } from '@/logica/navegar';
+import {
+  ALTURA_ABA,
+  cores,
+  entrelinha,
+  espaco,
+  fonte,
+  LARGURA_MAXIMA,
+  peso,
+  sombraRodape,
+  TOQUE_MINIMO,
+  TOQUE_PEQUENO,
+} from '@/tema';
+
+import { Icone } from './Icone';
+import { Texto } from './Texto';
 
 export const PASSOS = ['Imóvel', 'Cômodos', 'Itens', 'Instalação', 'Lista', 'Valores'];
 
+/** Espaço que a barra de abas ocupa embaixo (aba + folga da pílula + distância da borda). */
+export const ESPACO_BARRA_ABAS = ALTURA_ABA + 12 + 12;
+
+type Cabecalho = 'marca' | 'abas' | 'passo' | 'fechar' | 'voltar';
+
 interface TelaProps {
   passo?: number;
-  /** Sem título, a própria tela desenha o seu (Início, Perguntas, Proposta). */
+  /** Padrão: 'passo' quando há passo, senão 'marca'. */
+  cabecalho?: Cabecalho;
+  /** Título centralizado no cabeçalho (abas, fechar, voltar). */
+  tituloCabecalho?: string;
+  /** Seta ‹ do cabeçalho 'voltar'. */
+  aoVoltarTopo?: () => void;
+  /** Tela com a barra de abas embaixo: reserva o espaço dela. */
+  comAbas?: boolean;
+  /** Pergunta ou título grande no alto do conteúdo. */
   titulo?: string;
   subtitulo?: string;
   /** Aparece acima do título (ex.: os cômodos no passo 3). */
@@ -39,6 +63,10 @@ interface TelaProps {
 
 export function Tela({
   passo,
+  cabecalho,
+  tituloCabecalho,
+  aoVoltarTopo,
+  comAbas,
   titulo,
   subtitulo,
   topo,
@@ -54,44 +82,39 @@ export function Tela({
   const margens = useSafeAreaInsets();
   const temBarra = !!(voltar || continuar);
   const desligado = podeContinuar === false;
+  const tipo: Cabecalho = cabecalho ?? (passo ? 'passo' : 'marca');
 
   useEffect(() => {
     rolagem.current?.scrollTo({ y: 0, animated: false });
   }, [chaveRolagem]);
 
+  const folgaEmbaixo = comAbas ? ESPACO_BARRA_ABAS + margens.bottom + 16 : temBarra ? 20 : 20 + margens.bottom;
+
   return (
     <SafeAreaView style={s.raiz} edges={['top', 'left', 'right']}>
-      <FundoVidro />
       <View style={s.cabecalho}>
         <View style={[s.miolo, s.cabecalhoMiolo]}>
-          <View style={s.marcaLinha}>
-            <View style={s.marca}>
-              <Raio />
-              <Text style={s.marcaTexto}>Ajuda Automação</Text>
-            </View>
-            {passo ? (
-              <Text style={s.passoTexto} accessibilityLabel={`Passo ${passo} de ${PASSOS.length}: ${PASSOS[passo - 1]}`}>
-                Passo {passo} de {PASSOS.length}
-              </Text>
-            ) : null}
-          </View>
-          {passo ? <Progresso passo={passo} /> : null}
+          <LinhaCabecalho tipo={tipo} passo={passo} titulo={tituloCabecalho} aoVoltarTopo={aoVoltarTopo} />
+          {tipo === 'passo' && passo ? <Progresso passo={passo} /> : null}
         </View>
       </View>
 
       <ScrollView
         ref={rolagem}
+        style={s.rolavel}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[s.rolagem, !temBarra && { paddingBottom: 20 + margens.bottom }]}
+        contentContainerStyle={[s.rolagem, { paddingBottom: folgaEmbaixo }]}
         keyboardShouldPersistTaps="handled">
         <View style={[s.miolo, s.conteudo]}>
           {topo}
-          {titulo ? (
+          {titulo || subtitulo ? (
             <View style={s.titulos}>
-              <Text style={s.titulo} accessibilityRole="header">
-                {titulo}
-              </Text>
-              {subtitulo ? <Text style={s.subtitulo}>{subtitulo}</Text> : null}
+              {titulo ? (
+                <Texto style={s.titulo} accessibilityRole="header">
+                  {titulo}
+                </Texto>
+              ) : null}
+              {subtitulo ? <Texto style={[s.subtitulo, !titulo && s.subtituloSozinho]}>{subtitulo}</Texto> : null}
             </View>
           ) : null}
           {children}
@@ -99,16 +122,16 @@ export function Tela({
       </ScrollView>
 
       {temBarra ? (
-        <View style={[s.barra, { paddingBottom: Math.max(24, margens.bottom + 8) }]}>
+        <View style={[s.barra, { paddingBottom: Math.max(16, margens.bottom + 8) }]}>
           <View style={[s.miolo, s.barraMiolo]}>
-            {desligado && motivo ? <Text style={s.motivo}>{motivo}</Text> : null}
+            {desligado && motivo ? <Texto style={s.motivo}>{motivo}</Texto> : null}
             <View style={s.botoes}>
               {voltar ? (
                 <Pressable
                   accessibilityRole="button"
                   onPress={voltar}
                   style={({ pressed }) => [s.voltar, pressed && s.voltarPressionado]}>
-                  <Text style={s.voltarTexto}>Voltar</Text>
+                  <Texto style={s.voltarTexto}>Voltar</Texto>
                 </Pressable>
               ) : (
                 <View />
@@ -120,7 +143,7 @@ export function Tela({
                   disabled={desligado}
                   onPress={continuar}
                   style={({ pressed }) => [s.continuar, pressed && s.continuarPressionado, desligado && s.continuarDesligado]}>
-                  <Text style={s.continuarTexto}>{textoContinuar ?? 'Continuar'}</Text>
+                  <Texto style={s.continuarTexto}>{textoContinuar ?? 'Continuar'}</Texto>
                 </Pressable>
               ) : null}
             </View>
@@ -128,6 +151,56 @@ export function Tela({
         </View>
       ) : null}
     </SafeAreaView>
+  );
+}
+
+function LinhaCabecalho({ tipo, passo, titulo, aoVoltarTopo }: { tipo: Cabecalho; passo?: number; titulo?: string; aoVoltarTopo?: () => void }) {
+  if (tipo === 'marca') {
+    return (
+      <View style={s.linha}>
+        <View style={s.marca}>
+          <Raio />
+          <Texto style={s.marcaTexto}>Ajuda Automação</Texto>
+        </View>
+      </View>
+    );
+  }
+  const centro =
+    tipo === 'passo' && passo ? (
+      <Texto style={s.passoTexto} accessibilityLabel={`Passo ${passo} de ${PASSOS.length}: ${PASSOS[passo - 1]}`}>
+        Passo {passo} de {PASSOS.length}
+      </Texto>
+    ) : (
+      <Texto style={s.tituloCabecalho} accessibilityRole="header" numberOfLines={1}>
+        {titulo}
+      </Texto>
+    );
+  const esquerda =
+    tipo === 'passo' || tipo === 'fechar' ? (
+      <BotaoTopo icone="fechar" rotulo="Fechar o orçamento e ir para o início" onPress={sairDoProjeto} />
+    ) : tipo === 'voltar' && aoVoltarTopo ? (
+      <BotaoTopo icone="voltar" rotulo="Voltar" onPress={aoVoltarTopo} />
+    ) : (
+      <View style={s.lado} />
+    );
+  return (
+    <View style={s.linha}>
+      {esquerda}
+      <View style={s.centro}>{centro}</View>
+      <View style={s.lado} />
+    </View>
+  );
+}
+
+function BotaoTopo({ icone, rotulo, onPress }: { icone: 'fechar' | 'voltar'; rotulo: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={rotulo}
+      onPress={onPress}
+      style={({ pressed }) => [s.lado, s.botaoTopo, pressed && s.botaoTopoPressionado]}>
+      <Icone nome={icone} cor={cores.texto} />
+    </Pressable>
   );
 }
 
@@ -148,97 +221,78 @@ function Progresso({ passo }: { passo: number }) {
       {PASSOS.map((nome, i) => (
         <View key={nome} style={s.segmento}>
           <View style={[s.barrinha, i < passo && s.barrinhaFeita]} />
-          {mostrarNomes ? <Text style={[s.nomePasso, i === passo - 1 && s.nomePassoAtual]}>{nome}</Text> : null}
+          {mostrarNomes ? <Texto style={[s.nomePasso, i === passo - 1 && s.nomePassoAtual]}>{nome}</Texto> : null}
         </View>
       ))}
     </View>
   );
 }
 
-/** Fundo claro com três manchas de cor (rosa, azul e lilás), atrás de todo o conteúdo. */
-export function FundoVidro() {
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <Defs>
-          <RadialGradient id="mancha1" cx="15" cy="8" r="55" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={cores.fundo} stopOpacity="1" />
-            <Stop offset="1" stopColor={cores.fundo} stopOpacity="0" />
-          </RadialGradient>
-          <RadialGradient id="mancha2" cx="92" cy="32" r="60" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={cores.fundo} stopOpacity="1" />
-            <Stop offset="1" stopColor={cores.fundo} stopOpacity="0" />
-          </RadialGradient>
-          <RadialGradient id="mancha3" cx="30" cy="98" r="65" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={cores.fundo} stopOpacity="1" />
-            <Stop offset="1" stopColor={cores.fundo} stopOpacity="0" />
-          </RadialGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100" height="100" fill={cores.fundo} />
-        <Rect x="0" y="0" width="100" height="100" fill="url(#mancha1)" />
-        <Rect x="0" y="0" width="100" height="100" fill="url(#mancha2)" />
-        <Rect x="0" y="0" width="100" height="100" fill="url(#mancha3)" />
-      </Svg>
-    </View>
-  );
-}
-
 export function Carregando() {
   return (
-    <View style={[s.raiz, s.centro]}>
-      <FundoVidro />
+    <View style={[s.raiz, s.centroTela]}>
       <ActivityIndicator size="large" color={cores.primaria} />
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: cores.fundo },
-  centro: { alignItems: 'center', justifyContent: 'center' },
+  raiz: { flex: 1, backgroundColor: cores.cartao },
+  centroTela: { alignItems: 'center', justifyContent: 'center', backgroundColor: cores.fundo },
   miolo: { width: '100%', maxWidth: LARGURA_MAXIMA, alignSelf: 'center' },
-  // Cabeçalho: 22 / 20 / 8 no protótipo.
-  cabecalho: { paddingTop: 22, paddingHorizontal: 20, paddingBottom: 8 },
-  cabecalhoMiolo: { gap: 12 },
-  marcaLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  marca: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  marcaTexto: { fontSize: 17, fontWeight: '800', color: cores.texto },
-  passoTexto: { fontSize: 14, fontWeight: '700', color: cores.textoSuave },
-  segmentos: { flexDirection: 'row', gap: 5 },
+  cabecalho: {
+    backgroundColor: cores.cartao,
+    paddingHorizontal: 8,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: cores.divisoria,
+  },
+  cabecalhoMiolo: { gap: 6 },
+  linha: { flexDirection: 'row', alignItems: 'center', minHeight: TOQUE_PEQUENO + 4 },
+  marca: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
+  marcaTexto: { fontSize: fonte.tituloCartao, fontWeight: peso.forte },
+  lado: { width: TOQUE_PEQUENO, minHeight: TOQUE_PEQUENO },
+  botaoTopo: { alignItems: 'center', justifyContent: 'center', borderRadius: TOQUE_PEQUENO / 2 },
+  botaoTopoPressionado: { backgroundColor: cores.trilho },
+  centro: { flex: 1, alignItems: 'center' },
+  tituloCabecalho: { fontSize: fonte.tituloTela, fontWeight: peso.forte },
+  passoTexto: { fontSize: fonte.texto, fontWeight: peso.medio, color: cores.textoSuave },
+  segmentos: { flexDirection: 'row', gap: 4, paddingHorizontal: 8 },
   segmento: { flex: 1, gap: 4 },
-  barrinha: { height: 6, borderRadius: 3, backgroundColor: 'rgba(31, 27, 46, 0.12)' },
+  barrinha: { height: 4, borderRadius: 2, backgroundColor: cores.trilho },
   barrinhaFeita: { backgroundColor: cores.primaria },
-  nomePasso: { fontSize: 13, color: cores.textoSuave, textAlign: 'center' },
-  nomePassoAtual: { color: cores.primaria, fontWeight: '700' },
-  // Conteúdo: 14 / 16 / 20, itens separados por 14.
-  rolagem: { paddingTop: 14, paddingHorizontal: 16, paddingBottom: 20, flexGrow: 1 },
-  conteudo: { gap: 14 },
-  titulos: { paddingHorizontal: 4 },
-  titulo: { fontSize: 26, fontWeight: '800', lineHeight: 31, color: cores.texto },
-  subtitulo: { fontSize: 16, lineHeight: 23, color: cores.textoSuave, marginTop: 6 },
-  // Barra de baixo: 10 / 16 / 24, sem fundo.
-  barra: { paddingTop: 10, paddingHorizontal: 16 },
+  nomePasso: { fontSize: fonte.detalhe, color: cores.textoSuave, textAlign: 'center' },
+  nomePassoAtual: { color: cores.primaria, fontWeight: peso.medio },
+  rolavel: { backgroundColor: cores.fundo },
+  rolagem: { paddingTop: 16, paddingHorizontal: espaco.lateral, flexGrow: 1 },
+  conteudo: { gap: espaco.entreCartoes },
+  titulos: { paddingHorizontal: 2, marginBottom: 4 },
+  titulo: { fontSize: fonte.pergunta, lineHeight: entrelinha.pergunta, fontWeight: peso.forte, letterSpacing: -0.2 },
+  subtitulo: { color: cores.textoSuave, lineHeight: entrelinha.texto, marginTop: 4 },
+  subtituloSozinho: { marginTop: 0 },
+  barra: { paddingTop: 10, paddingHorizontal: espaco.lateral, backgroundColor: cores.cartao, ...sombraRodape },
   barraMiolo: { gap: 8 },
-  motivo: { fontSize: 15, color: cores.atencaoTexto, textAlign: 'center', fontWeight: '600' },
-  botoes: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  motivo: { color: cores.atencaoTexto, textAlign: 'center', fontWeight: peso.medio },
+  botoes: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   voltar: {
-    minHeight: 58,
+    minHeight: TOQUE_MINIMO,
     justifyContent: 'center',
-    paddingHorizontal: 22,
-    borderRadius: 29,
+    paddingHorizontal: 24,
+    borderRadius: TOQUE_MINIMO / 2,
     borderWidth: 1,
     borderColor: cores.borda,
     backgroundColor: cores.cartao,
   },
-  voltarPressionado: { backgroundColor: cores.cartao },
-  voltarTexto: { fontSize: 17, fontWeight: '700', color: cores.texto },
+  voltarPressionado: { backgroundColor: cores.trilho },
+  voltarTexto: { fontSize: fonte.botao, fontWeight: peso.medio },
   continuar: {
     minHeight: TOQUE_MINIMO,
     justifyContent: 'center',
-    paddingHorizontal: 34,
-    borderRadius: 30,
+    paddingHorizontal: 36,
+    borderRadius: TOQUE_MINIMO / 2,
     backgroundColor: cores.primaria,
   },
   continuarPressionado: { backgroundColor: cores.primariaPressionada },
   continuarDesligado: { backgroundColor: cores.desabilitado },
-  continuarTexto: { fontSize: 18, fontWeight: '800', color: '#FFFFFF' },
+  continuarTexto: { fontSize: fonte.botao, fontWeight: peso.forte, color: '#FFFFFF' },
 });

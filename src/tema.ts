@@ -80,6 +80,8 @@ export const raio = { cartao: 16, botao: 30, campo: 12, aba: 999 };
 export const sombra = { boxShadow: '0 1px 3px rgba(16, 24, 40, 0.06)' } as const;
 /** Barra de abas flutuante e barra do Voltar/Continuar. */
 export const sombraBarra = { boxShadow: '0 4px 16px rgba(16, 24, 40, 0.10)' } as const;
+/** Barra fixa do Voltar/Continuar (sombra para cima). */
+export const sombraRodape = { boxShadow: '0 -2px 12px rgba(16, 24, 40, 0.06)' } as const;
 
 /** Altura mínima do botão principal (dedo grande, celular na mão). */
 export const TOQUE_MINIMO = 60;
