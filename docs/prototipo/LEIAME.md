@@ -1,5 +1,10 @@
 # Protótipo das telas (visual "vidro") — referência para o código
 
+> **Visual antigo.** Em 11/12/2026 o visual "vidro" foi substituído pelo visual novo
+> (fundo cinza, cartões brancos, letra Source Sans 3 e barra de abas). Veja
+> `docs/decisoes.md` e `docs/superpowers/specs/2026-12-11-visual-novo-design.md`.
+> Estas telas ficam só como registro; a referência agora é o próprio app (`npm run fotos`).
+
 Estas são as telas do protótipo aprovado em 07/12/2026, feito no claude.ai.
 Servem só de **referência visual**: não são código do app e não devem ser copiadas
 para `src/`. O app é React Native; aqui é HTML com estilos na linha (`style="..."`).
