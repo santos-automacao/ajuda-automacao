@@ -9,7 +9,25 @@ import { movimento } from '@/tema';
 const PressableAnimado = Animated.createAnimatedComponent(Pressable);
 export const CURVA_SAIDA = cubicBezier(...movimento.curvaSaida);
 
-type Estilo = StyleProp<ViewStyle> | ((estado: { pressed: boolean }) => StyleProp<ViewStyle>);
+/**
+ * Entrada com fade e um pequeno deslocamento vertical (px), como animação de CSS.
+ * (A entrada "entering" do Reanimated deixava o elemento preso com position absolute no site.)
+ * Quem usa deve pular quando useReducedMotion() for verdadeiro.
+ */
+export function entradaSuave(deslocamento: number, duracao: number, atraso = 0) {
+  return {
+    animationName: {
+      from: { opacity: 0, transform: [{ translateY: deslocamento }] },
+      to: { opacity: 1, transform: [{ translateY: 0 }] },
+    },
+    animationDuration: duracao,
+    animationDelay: atraso,
+    animationFillMode: 'backwards' as const,
+    animationTimingFunction: CURVA_SAIDA,
+  };
+}
+
+type Estilo =StyleProp<ViewStyle> | ((estado: { pressed: boolean }) => StyleProp<ViewStyle>);
 
 export function Tocavel({ style, onPressIn, onPressOut, ...resto }: Omit<PressableProps, 'style'> & { style?: Estilo }) {
   const [apertado, setApertado] = useState(false);

@@ -1,7 +1,7 @@
 // Blocos de apoio: grade responsiva, avisos, cartões, campos de texto e de valor.
 import { Children, isValidElement, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { Easing, FadeOut, Keyframe, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { formatarNumero, lerReais } from '@/logica/dinheiro';
@@ -11,6 +11,7 @@ import { cores, espaco, fonte, LARGURA_DUAS_COLUNAS, LIMITE_LETRA_SISTEMA, movim
 import { Ilustracao } from './Ilustracao';
 import { Icone, type NomeIcone } from './Icone';
 import { estiloEntrada, Texto } from './Texto';
+import { entradaSuave } from './Tocavel';
 
 /** Uma coluna no celular, duas no notebook. */
 export function Grade({ children }: { children: ReactNode }) {
@@ -79,20 +80,17 @@ interface AvisoProps {
 }
 
 // Aviso entra subindo 4 px com fade e sai só com fade.
-const ENTRADA_AVISO = new Keyframe({
-  0: { opacity: 0, transform: [{ translateY: 4 }] },
-  100: { opacity: 1, transform: [{ translateY: 0 }], easing: Easing.bezier(...movimento.curvaSaida) },
-})
-  .duration(movimento.aviso)
-  .reduceMotion(ReduceMotion.System);
 const SAIDA_AVISO = FadeOut.duration(movimento.rapido).reduceMotion(ReduceMotion.System);
 
 export function Aviso({ titulo, itens, nivel = 'atencao', ilustracao, children }: AvisoProps) {
   const estilo = nivel === 'atencao' ? s.atencao : nivel === 'sucesso' ? s.sucesso : s.info;
   const corTitulo = nivel === 'atencao' ? s.tituloAtencao : nivel === 'sucesso' ? s.tituloSucesso : null;
   const corTexto = nivel === 'atencao' ? s.textoAtencao : nivel === 'sucesso' ? s.textoSucesso : null;
+  const semMovimento = useReducedMotion();
   return (
-    <Animated.View entering={ENTRADA_AVISO} exiting={SAIDA_AVISO} style={[s.aviso, estilo]} accessibilityRole="summary">
+    <Animated.View
+      exiting={SAIDA_AVISO}
+      style={[s.aviso, estilo, !semMovimento && entradaSuave(4, movimento.aviso)]} accessibilityRole="summary">
       {ilustracao ? <Ilustracao nome={ilustracao} tamanho={44} /> : null}
       <View style={s.avisoCorpo}>
         {titulo ? <Texto style={[s.avisoTitulo, corTitulo]}>{titulo}</Texto> : null}

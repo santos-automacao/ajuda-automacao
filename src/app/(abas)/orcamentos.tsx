@@ -2,14 +2,14 @@
 // (a cópia exata da proposta que foi gerada). Decisão do dono, 29/11/2026.
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { Aviso, Selo } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
 import { Icone } from '@/componentes/Icone';
 import { Carregando, Tela } from '@/componentes/Tela';
 import { Texto } from '@/componentes/Texto';
-import { Tocavel } from '@/componentes/Tocavel';
+import { entradaSuave, Tocavel } from '@/componentes/Tocavel';
 import { useSessao } from '@/estado/sessao';
 import { formatarReais } from '@/logica/dinheiro';
 import { listarOrcamentos, pdfDoOrcamento, type ResumoOrcamento } from '@/logica/nuvem';
@@ -24,6 +24,7 @@ function dataCurta(iso: string): string {
 
 export default function MeusOrcamentos() {
   const { sessao } = useSessao();
+  const semMovimento = useReducedMotion();
   const usuario = sessao?.user.id ?? '';
   const [lista, setLista] = useState<ResumoOrcamento[] | null>(null);
   const [semInternet, setSemInternet] = useState(false);
@@ -85,7 +86,7 @@ export default function MeusOrcamentos() {
       <View style={s.lista} accessibilityRole="list">
         {lista.map((o, i) => (
           // Os cartões entram um depois do outro (só os 6 primeiros, para não demorar).
-          <Animated.View key={o.id} entering={i < 6 ? entradaCartao(i) : undefined}>
+          <Animated.View key={o.id} style={i < 6 && !semMovimento ? entradaSuave(-6, movimento.aviso, i * movimento.sequencia) : undefined}>
             <Tocavel
               accessibilityRole="button"
               accessibilityLabel={`Orçamento ${o.numero ? `número ${o.numero}` : 'sem número'}, ${o.clienteNome || 'sem nome do cliente'}, ${dataCurta(o.data)}, ${formatarReais(o.total)}. Abrir PDF.`}
@@ -114,13 +115,6 @@ export default function MeusOrcamentos() {
       </View>
     </Tela>
   );
-}
-
-function entradaCartao(i: number) {
-  return FadeInDown.withInitialValues({ transform: [{ translateY: -6 }] })
-    .duration(movimento.aviso)
-    .delay(i * movimento.sequencia)
-    .reduceMotion(ReduceMotion.System);
 }
 
 const s = StyleSheet.create({

@@ -2,7 +2,7 @@
 //   [desenho] / Nome / [ − ] 2 [ + ]
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, Keyframe, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { vibrar } from '@/logica/vibrar';
@@ -10,7 +10,7 @@ import { cores, fonte, movimento, peso, raio, sombra, TOQUE_PEQUENO } from '@/te
 
 import { Ilustracao } from './Ilustracao';
 import { Texto } from './Texto';
-import { Tocavel } from './Tocavel';
+import { entradaSuave, Tocavel } from './Tocavel';
 
 interface ContadorProps {
   valor: number;
@@ -22,16 +22,6 @@ interface ContadorProps {
   espalhado?: boolean;
 }
 
-/** O número novo entra 6 px acima (subiu) ou abaixo (desceu), com fade. */
-function entradaNumero(sentido: 1 | -1) {
-  return new Keyframe({
-    0: { opacity: 0, transform: [{ translateY: 6 * sentido }] },
-    100: { opacity: 1, transform: [{ translateY: 0 }], easing: Easing.bezier(...movimento.curvaSaida) },
-  })
-    .duration(movimento.rapido)
-    .reduceMotion(ReduceMotion.System);
-}
-
 export function Contador({ valor, onMudar, rotulo, minimo = 0, maximo = 50, espalhado }: ContadorProps) {
   // Só anima quando o número muda, não ao abrir a tela.
   const [anterior, setAnterior] = useState(valor);
@@ -40,6 +30,7 @@ export function Contador({ valor, onMudar, rotulo, minimo = 0, maximo = 50, espa
     setAnterior(valor);
     setSentido(valor > anterior ? 1 : -1);
   }
+  const semMovimento = useReducedMotion();
   const mudar = (novo: number) => {
     vibrar('toque');
     onMudar(novo);
@@ -52,7 +43,8 @@ export function Contador({ valor, onMudar, rotulo, minimo = 0, maximo = 50, espa
         desabilitado={valor <= minimo}
         onPress={() => mudar(Math.max(minimo, valor - 1))}
       />
-      <Animated.View key={valor} entering={sentido ? entradaNumero(sentido) : undefined}>
+      {/* O número novo entra 6 px abaixo (subiu) ou acima (desceu), com fade. */}
+      <Animated.View key={valor} style={sentido && !semMovimento ? entradaSuave(6 * sentido, movimento.rapido) : undefined}>
         <Texto style={s.valor} accessibilityLabel={`${rotulo}: ${valor}`} accessibilityLiveRegion="polite">
           {valor}
         </Texto>
