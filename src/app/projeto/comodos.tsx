@@ -1,16 +1,17 @@
 // Passo 2 — quais cômodos e quantos de cada.
 // Referência: docs/prototipo/2-comodos.html
 import { Redirect } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Cartao, GradeBlocos } from '@/componentes/Blocos';
 import { LinhaContador } from '@/componentes/Contador';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import { catalogo } from '@/dados/catalogo';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { totalComodos, useApp, useMarcarTela } from '@/estado/projeto';
 import { irPara, voltarOu } from '@/logica/navegar';
-import { cores } from '@/tema';
+import { cores, fonte, peso } from '@/tema';
 
 export default function TelaComodos() {
   const { estado, dispatch } = useApp();
@@ -43,10 +44,10 @@ export default function TelaComodos() {
         ))}
       </GradeBlocos>
       <Cartao estilo={s.total}>
-        <Text style={s.totalRotulo}>Total</Text>
-        <Text style={s.totalValor}>
+        <Texto style={s.totalRotulo}>Total</Texto>
+        <Texto style={s.totalValor}>
           {total} {total === 1 ? 'cômodo' : 'cômodos'}
-        </Text>
+        </Texto>
       </Cartao>
     </Tela>
   );
@@ -57,9 +58,8 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 18,
+    flexGrow: 0,
   },
-  totalRotulo: { fontSize: 16, fontWeight: '700', color: cores.textoSuave },
-  totalValor: { fontSize: 18, fontWeight: '800', color: cores.texto },
+  totalRotulo: { fontWeight: peso.medio, color: cores.textoSuave },
+  totalValor: { fontSize: fonte.tituloCartao, fontWeight: peso.forte, fontVariant: ['tabular-nums'] },
 });

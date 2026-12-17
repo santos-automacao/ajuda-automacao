@@ -6,6 +6,14 @@ export function voltarOu(destino: string) {
   else router.replace(destino as Href);
 }
 
+/**
+ * ✕ do orçamento: fecha os passos e mostra o Início. O projeto já está salvo no aparelho.
+ * dismissTo desempilha até o Início (no site, o "voltar" do navegador não reabre um passo).
+ */
+export function sairDoProjeto() {
+  router.dismissTo('/');
+}
+
 export function irPara(destino: string) {
   router.push(destino as Href);
 }

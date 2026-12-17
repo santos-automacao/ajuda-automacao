@@ -1,17 +1,20 @@
 // "Meus orçamentos": lista com número, cliente, data e valor. Tocou, abre o PDF
 // (a cópia exata da proposta que foi gerada). Decisão do dono, 29/11/2026.
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { Aviso, Selo } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
+import { Icone } from '@/componentes/Icone';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
+import { entradaSuave, Tocavel } from '@/componentes/Tocavel';
 import { useSessao } from '@/estado/sessao';
 import { formatarReais } from '@/logica/dinheiro';
-import { voltarOu } from '@/logica/navegar';
 import { listarOrcamentos, pdfDoOrcamento, type ResumoOrcamento } from '@/logica/nuvem';
 import { abrirPdf } from '@/logica/pdf';
-import { cores, fonte, TOQUE_MINIMO } from '@/tema';
+import { cores, espaco, fonte, movimento, peso, raio, sombra, TOQUE_MINIMO } from '@/tema';
 
 function dataCurta(iso: string): string {
   const d = new Date(iso);
@@ -21,6 +24,7 @@ function dataCurta(iso: string): string {
 
 export default function MeusOrcamentos() {
   const { sessao } = useSessao();
+  const semMovimento = useReducedMotion();
   const usuario = sessao?.user.id ?? '';
   const [lista, setLista] = useState<ResumoOrcamento[] | null>(null);
   const [semInternet, setSemInternet] = useState(false);
@@ -60,9 +64,10 @@ export default function MeusOrcamentos() {
 
   return (
     <Tela
-      titulo="Meus orçamentos"
-      subtitulo="Toque num orçamento para abrir o PDF."
-      voltar={() => voltarOu('/')}>
+      cabecalho="abas"
+      tituloCabecalho="Meus orçamentos"
+      comAbas
+      subtitulo="Toque num orçamento para abrir o PDF.">
       {semInternet ? (
         <Aviso nivel="info" itens={['Sem internet: mostrando a última lista guardada neste aparelho.']}>
           <Botao variante="secundario" texto="Tentar de novo" onPress={() => setRecarregar((n) => n + 1)} />
@@ -79,28 +84,33 @@ export default function MeusOrcamentos() {
       ) : null}
 
       <View style={s.lista} accessibilityRole="list">
-        {lista.map((o) => (
-          <Pressable
-            key={o.id}
-            accessibilityRole="button"
-            accessibilityLabel={`Orçamento ${o.numero ? `número ${o.numero}` : 'sem número'}, ${o.clienteNome || 'sem nome do cliente'}, ${dataCurta(o.data)}, ${formatarReais(o.total)}. Abrir PDF.`}
-            onPress={() => abrir(o)}
-            disabled={!!abrindo}
-            style={({ pressed }) => [s.linha, pressed && s.linhaPressionada]}>
-            <Text style={s.icone}>📄</Text>
-            <View style={s.meio}>
-              <Text style={s.numero}>{o.numero ? `Nº ${o.numero}` : 'Nº a definir'}</Text>
-              <Text style={s.cliente} numberOfLines={2}>
-                {o.clienteNome || 'Cliente sem nome'}
-              </Text>
-              <Text style={s.data}>{dataCurta(o.data)}</Text>
+        {lista.map((o, i) => (
+          // Os cartões entram um depois do outro (só os 6 primeiros, para não demorar).
+          <Animated.View key={o.id} style={i < 6 && !semMovimento ? entradaSuave(-6, movimento.aviso, i * movimento.sequencia) : undefined}>
+            <Tocavel
+              accessibilityRole="button"
+              accessibilityLabel={`Orçamento ${o.numero ? `número ${o.numero}` : 'sem número'}, ${o.clienteNome || 'sem nome do cliente'}, ${dataCurta(o.data)}, ${formatarReais(o.total)}. Abrir PDF.`}
+              onPress={() => abrir(o)}
+              disabled={!!abrindo}
+              style={({ pressed }) => [s.cartao, pressed && s.cartaoPressionado]}>
+              <View style={s.linha}>
+                <Texto style={s.cliente} numberOfLines={1}>
+                  {o.clienteNome || 'Cliente sem nome'}
+                </Texto>
+                <Texto style={s.data}>{dataCurta(o.data)}</Texto>
+              </View>
+              <View style={s.linha}>
+                <Texto style={s.numero}>{o.numero ? `Nº ${o.numero}` : 'Nº a definir'}</Texto>
+                <Texto style={s.valor}>{formatarReais(o.total)}</Texto>
+              </View>
               {o.pendente ? <Selo texto="Aguardando internet para guardar na conta" /> : null}
-            </View>
-            <View style={s.direita}>
-              <Text style={s.valor}>{formatarReais(o.total)}</Text>
-              <Text style={s.abrir}>{abrindo === o.id ? 'Abrindo...' : 'Abrir PDF ›'}</Text>
-            </View>
-          </Pressable>
+              <View style={s.rodape}>
+                <Icone nome="orcamentos" tamanho={18} cor={cores.primaria} />
+                <Texto style={s.abrir}>{abrindo === o.id ? 'Abrindo...' : 'Abrir PDF'}</Texto>
+                <Icone nome="seta" tamanho={18} cor={cores.primaria} />
+              </View>
+            </Tocavel>
+          </Animated.View>
         ))}
       </View>
     </Tela>
@@ -108,26 +118,29 @@ export default function MeusOrcamentos() {
 }
 
 const s = StyleSheet.create({
-  lista: { gap: 12 },
-  linha: {
-    minHeight: TOQUE_MINIMO + 20,
+  lista: { gap: espaco.entreCartoes },
+  cartao: {
+    minHeight: TOQUE_MINIMO,
+    gap: 6,
+    backgroundColor: cores.cartao,
+    borderRadius: raio.cartao,
+    padding: espaco.dentroCartao,
+    ...sombra,
+  },
+  cartaoPressionado: { backgroundColor: cores.trilho },
+  linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  cliente: { flex: 1, minWidth: 0, fontSize: fonte.tituloCartao, fontWeight: peso.medio },
+  data: { fontSize: fonte.detalhe, color: cores.textoSuave },
+  numero: { color: cores.textoSuave },
+  valor: { fontWeight: peso.medio, fontVariant: ['tabular-nums'] },
+  rodape: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: cores.cartao,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: cores.borda,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    gap: 6,
+    marginTop: 6,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: cores.divisoria,
   },
-  linhaPressionada: { backgroundColor: cores.primariaClara, borderColor: cores.primaria },
-  icone: { fontSize: 30 },
-  meio: { flex: 1, gap: 2 },
-  numero: { fontSize: fonte.pequeno, fontWeight: '800', color: cores.primaria },
-  cliente: { fontSize: fonte.texto + 1, fontWeight: '700', color: cores.texto },
-  data: { fontSize: fonte.pequeno, color: cores.textoSuave },
-  direita: { alignItems: 'flex-end', gap: 4 },
-  valor: { fontSize: fonte.texto + 1, fontWeight: '800', color: cores.texto },
-  abrir: { fontSize: fonte.pequeno, fontWeight: '700', color: cores.primaria },
+  abrir: { flex: 1, fontWeight: peso.medio, color: cores.primaria },
 });

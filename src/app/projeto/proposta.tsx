@@ -1,24 +1,26 @@
 // Proposta pronta: salvar PDF, enviar no WhatsApp, prévia e guia de instalação.
 // Referência: docs/prototipo/7-proposta.html
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Linking, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Cartao, TituloSecao } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import { marcaModelo } from '@/dados/catalogo';
 import { useApp, useMarcarTela } from '@/estado/projeto';
 import { useSessao } from '@/estado/sessao';
 import { formatarReais } from '@/logica/dinheiro';
-import { irPara, voltarOu } from '@/logica/navegar';
+import { irPara, sairDoProjeto, voltarOu } from '@/logica/navegar';
 import { salvarOrcamento } from '@/logica/nuvem';
 import { salvarPdf } from '@/logica/pdf';
+import { vibrar } from '@/logica/vibrar';
 import { calcularTotais, dataDeHoje, htmlProposta, linkWhatsapp, montarEnvio, textoWhatsapp } from '@/logica/proposta';
 import { recomendar } from '@/logica/recomendar';
-import { cores } from '@/tema';
+import { cores, entrelinha, fonte, peso, sombraBarra } from '@/tema';
 
 type Mensagem = { texto: string; tipo: 'ok' | 'erro' };
 
@@ -68,6 +70,7 @@ export default function TelaProposta() {
       // A janela do PDF abre primeiro (o navegador bloqueia janela aberta depois de esperar a internet).
       const resultado = await salvarPdf(html);
       guardar(true);
+      if (resultado !== 'bloqueado') vibrar('sucesso');
       if (resultado === 'bloqueado') {
         setMensagem({ tipo: 'erro', texto: 'O navegador bloqueou a janela do PDF. Permita pop-ups para este site e toque de novo.' });
       } else if (Platform.OS === 'web') {
@@ -90,7 +93,12 @@ export default function TelaProposta() {
   };
 
   return (
-    <Tela voltar={() => voltarOu('/projeto/valores')} continuar={() => router.replace('/')} textoContinuar="Início">
+    <Tela
+      cabecalho="fechar"
+      tituloCabecalho="Proposta"
+      voltar={() => voltarOu('/projeto/valores')}
+      continuar={sairDoProjeto}
+      textoContinuar="Início">
       <Cartao estilo={s.pronta}>
         <View style={s.okBola}>
           <Svg width={28} height={28} viewBox="0 0 24 24" fill="none">
@@ -98,10 +106,10 @@ export default function TelaProposta() {
           </Svg>
         </View>
         <View style={s.prontaTextos}>
-          <Text style={s.prontaTitulo} accessibilityRole="header">
+          <Texto style={s.prontaTitulo} accessibilityRole="header">
             {projeto.numero ? `Proposta nº ${projeto.numero} pronta!` : 'Proposta pronta!'}
-          </Text>
-          <Text style={s.prontaTexto}>Salve o PDF e envie para o cliente.</Text>
+          </Texto>
+          <Texto style={s.prontaTexto}>Salve o PDF e envie para o cliente.</Texto>
         </View>
       </Cartao>
 
@@ -116,53 +124,53 @@ export default function TelaProposta() {
         />
       </View>
       {mensagem ? (
-        <Text accessibilityRole="alert" style={[s.mensagem, mensagem.tipo === 'erro' && s.mensagemErro]}>
+        <Texto accessibilityRole="alert" style={[s.mensagem, mensagem.tipo === 'erro' && s.mensagemErro]}>
           {mensagem.texto}
-        </Text>
+        </Texto>
       ) : null}
-      <Text style={[s.nuvem, nuvem === 'na-fila' && s.nuvemFila]} accessibilityLiveRegion="polite">
+      <Texto style={[s.nuvem, nuvem === 'na-fila' && s.nuvemFila]} accessibilityLiveRegion="polite">
         {textoNuvem[nuvem]}
-      </Text>
+      </Texto>
 
       <TituloSecao>Prévia do PDF</TituloSecao>
       <View style={s.folha}>
         <View style={s.cabecalho}>
           <View style={s.cabecalhoTextos}>
-            <Text style={s.folhaTitulo}>Proposta de automação residencial</Text>
-            <Text style={s.data}>
+            <Texto style={s.folhaTitulo}>Proposta de automação residencial</Texto>
+            <Texto style={s.data}>
               {projeto.numero ? `Orçamento nº ${projeto.numero}, ` : ''}
               {dataDeHoje()}, validade 15 dias
-            </Text>
+            </Texto>
           </View>
           <Ilustracao nome="imovel_casa" tamanho={40} />
         </View>
-        <Text style={s.pessoas}>
-          Cliente: <Text style={s.negrito}>{projeto.cliente.nome || '—'}</Text>. Eletricista:{' '}
-          <Text style={s.negrito}>{perfil.nome || '—'}</Text>
-        </Text>
+        <Texto style={s.pessoas}>
+          Cliente: <Texto style={s.negrito}>{projeto.cliente.nome || '—'}</Texto>. Eletricista:{' '}
+          <Texto style={s.negrito}>{perfil.nome || '—'}</Texto>
+        </Texto>
 
         <View style={s.equipamentos}>
-          <Text style={s.secao}>Equipamentos</Text>
+          <Texto style={s.secao}>Equipamentos</Texto>
           {linhas.map((linha) => (
             <View key={linha.chave} style={s.item}>
               <Ilustracao nome={linha.ilustracao} tamanho={20} />
-              <Text style={s.itemTexto}>
+              <Texto style={s.itemTexto}>
                 {linha.quantidade} × {linha.descricao ?? linha.titulo}{' '}
-                <Text style={s.itemMarca}>{linha.produto ? marcaModelo(linha.produto) : 'a definir'}</Text>
-              </Text>
+                <Texto style={s.itemMarca}>{linha.produto ? marcaModelo(linha.produto) : 'a definir'}</Texto>
+              </Texto>
             </View>
           ))}
         </View>
 
         {eletricistaCompra ? (
           <View style={s.subtotal}>
-            <Text style={s.subtotalTexto}>Equipamentos</Text>
-            <Text style={s.subtotalTexto}>{formatarReais(totais.totalEquipamentos)}</Text>
+            <Texto style={s.subtotalTexto}>Equipamentos</Texto>
+            <Texto style={s.subtotalTexto}>{formatarReais(totais.totalEquipamentos)}</Texto>
           </View>
         ) : null}
         <View style={s.total}>
-          <Text style={s.totalRotulo}>{eletricistaCompra ? 'Total' : 'Total mão de obra'}</Text>
-          <Text style={s.totalValor}>{formatarReais(totais.total)}</Text>
+          <Texto style={s.totalRotulo}>{eletricistaCompra ? 'Total' : 'Total mão de obra'}</Texto>
+          <Texto style={s.totalValor}>{formatarReais(totais.total)}</Texto>
         </View>
       </View>
 
@@ -177,7 +185,7 @@ export default function TelaProposta() {
 }
 
 const s = StyleSheet.create({
-  nuvem: { fontSize: 14, color: cores.sucessoTexto, fontWeight: '700', textAlign: 'center', lineHeight: 20 },
+  nuvem: { fontSize: fonte.texto, color: cores.sucessoTexto, fontWeight: peso.forte, textAlign: 'center', lineHeight: entrelinha.texto },
   nuvemFila: { color: cores.atencaoTexto },
   pronta: { flexDirection: 'row', alignItems: 'center', gap: 14, flexGrow: 0 },
   okBola: {
@@ -189,8 +197,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   prontaTextos: { flex: 1 },
-  prontaTitulo: { fontSize: 24, fontWeight: '800', color: cores.texto },
-  prontaTexto: { fontSize: 15, color: cores.textoSuave, marginTop: 4 },
+  prontaTitulo: { fontSize: fonte.pergunta, fontWeight: peso.forte, color: cores.texto },
+  prontaTexto: { fontSize: fonte.texto, color: cores.textoSuave, marginTop: 4 },
   acoes: { gap: 14 },
   acoesLado: { flexDirection: 'row' },
   metade: { flex: 1 },
@@ -202,16 +210,16 @@ const s = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: cores.sucessoClaro,
     color: cores.sucessoTextoForte,
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: fonte.texto,
+    fontWeight: peso.medio,
   },
   mensagemErro: { backgroundColor: cores.atencaoFundo, color: cores.atencaoTexto },
   folha: {
-    backgroundColor: cores.cartaoSolido,
+    backgroundColor: cores.cartao,
     borderRadius: 20,
     padding: 18,
     gap: 12,
-    boxShadow: '0 10px 30px rgba(90, 60, 150, 0.15)',
+    boxShadow: sombraBarra.boxShadow,
   },
   cabecalho: {
     flexDirection: 'row',
@@ -222,17 +230,17 @@ const s = StyleSheet.create({
     paddingBottom: 10,
   },
   cabecalhoTextos: { flex: 1 },
-  folhaTitulo: { fontSize: 16, fontWeight: '800', color: cores.texto },
-  data: { fontSize: 12, color: cores.textoSuave, marginTop: 4 },
-  pessoas: { fontSize: 14, color: cores.texto },
-  negrito: { fontWeight: '800' },
+  folhaTitulo: { fontSize: fonte.tituloCartao, fontWeight: peso.forte, color: cores.texto },
+  data: { fontSize: fonte.detalhe, color: cores.textoSuave, marginTop: 4 },
+  pessoas: { fontSize: fonte.texto, color: cores.texto },
+  negrito: { fontWeight: peso.forte },
   equipamentos: { gap: 6 },
-  secao: { fontSize: 14, fontWeight: '800', color: cores.texto },
+  secao: { fontSize: fonte.texto, fontWeight: peso.forte, color: cores.texto },
   item: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  itemTexto: { flex: 1, fontSize: 13, color: cores.texto },
+  itemTexto: { flex: 1, fontSize: fonte.detalhe, color: cores.texto },
   itemMarca: { color: cores.textoSuave },
   subtotal: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  subtotalTexto: { fontSize: 14, color: cores.texto },
+  subtotalTexto: { fontSize: fonte.texto, color: cores.texto },
   total: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -241,7 +249,7 @@ const s = StyleSheet.create({
     borderTopColor: cores.primaria,
     paddingTop: 8,
   },
-  totalRotulo: { fontSize: 17, fontWeight: '800', color: cores.texto },
-  totalValor: { fontSize: 19, fontWeight: '800', color: cores.texto },
-  guiaTexto: { fontSize: 16 },
+  totalRotulo: { fontSize: fonte.tituloCartao, fontWeight: peso.forte, color: cores.texto },
+  totalValor: { fontSize: fonte.tituloCartao, fontWeight: peso.forte, color: cores.texto },
+  guiaTexto: { fontSize: fonte.tituloCartao },
 });

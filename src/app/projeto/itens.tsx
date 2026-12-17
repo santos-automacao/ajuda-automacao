@@ -2,18 +2,19 @@
 // Referência: docs/prototipo/3-itens.html
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { Aviso, GradeBlocos } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
 import { LinhaContador } from '@/componentes/Contador';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import { catalogo } from '@/dados/catalogo';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { nomeComodo, useApp, useMarcarTela } from '@/estado/projeto';
 import { irPara, voltarOu } from '@/logica/navegar';
-import { cores } from '@/tema';
+import { cores, fonte, peso } from '@/tema';
 
 export default function TelaItens() {
   const { estado, dispatch } = useApp();
@@ -48,7 +49,7 @@ export default function TelaItens() {
             accessibilityState={{ selected: atual }}
             style={[s.chip, atual && s.chipAtual]}>
             <Ilustracao nome={`comodo_${x.tipo}` as NomeIlustracao} tamanho={30} />
-            <Text style={[s.chipTexto, atual && s.chipTextoAtual]}>{nomeComodo(projeto, x)}</Text>
+            <Texto style={[s.chipTexto, atual && s.chipTextoAtual]}>{nomeComodo(projeto, x)}</Texto>
           </Pressable>
         );
       })}
@@ -107,10 +108,10 @@ const s = StyleSheet.create({
     paddingRight: 14,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: cores.bordaVidro,
+    borderColor: cores.borda,
     backgroundColor: cores.cartao,
   },
   chipAtual: { borderColor: cores.primaria, backgroundColor: cores.primaria },
-  chipTexto: { fontSize: 15, fontWeight: '700', color: cores.texto },
+  chipTexto: { fontSize: fonte.texto, fontWeight: peso.forte, color: cores.texto },
   chipTextoAtual: { color: '#FFFFFF' },
 });

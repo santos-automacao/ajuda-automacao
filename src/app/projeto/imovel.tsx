@@ -1,17 +1,18 @@
 // Passo 1 — tipo de imóvel. Só Casa está ativa no MVP.
 // Referência: docs/prototipo/1-imovel.html
 import { Redirect } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Grade, Selo } from '@/componentes/Blocos';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import { catalogo } from '@/dados/catalogo';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { useApp, useMarcarTela } from '@/estado/projeto';
 import { irPara, voltarOu } from '@/logica/navegar';
-import { cores, raio, sombra } from '@/tema';
+import { cores, fonte, peso, raio, sombra } from '@/tema';
 
 export default function TelaImovel() {
   const { estado, dispatch } = useApp();
@@ -50,9 +51,9 @@ export default function TelaImovel() {
               style={({ pressed }) => [s.cartao, selecionado && s.selecionado, pressed && s.pressionado, !ativo && s.inativo]}>
               <Ilustracao nome={`imovel_${imovel.id}` as NomeIlustracao} tamanho={76} />
               <View style={s.textos}>
-                <Text style={s.nome}>{imovel.nome}</Text>
+                <Texto style={s.nome}>{imovel.nome}</Texto>
                 {!ativo ? <Selo texto="Em breve" cor="info" /> : null}
-                {ativo ? <Text style={s.detalhe}>{selecionado ? 'Selecionado' : 'Toque para escolher'}</Text> : null}
+                {ativo ? <Texto style={s.detalhe}>{selecionado ? 'Selecionado' : 'Toque para escolher'}</Texto> : null}
               </View>
               {selecionado ? (
                 <View style={s.marca}>
@@ -77,17 +78,17 @@ const s = StyleSheet.create({
     backgroundColor: cores.cartao,
     borderRadius: raio.cartao,
     borderWidth: 1,
-    borderColor: cores.bordaVidro,
+    borderColor: cores.borda,
     paddingVertical: 16,
     paddingHorizontal: 18,
     ...sombra,
   },
-  selecionado: { borderWidth: 2, borderColor: cores.primaria, backgroundColor: cores.cartaoSolido },
-  pressionado: { backgroundColor: cores.cartaoSolido },
+  selecionado: { borderWidth: 2, borderColor: cores.primaria, backgroundColor: cores.cartao },
+  pressionado: { backgroundColor: cores.cartao },
   inativo: { opacity: 0.75 },
   textos: { flex: 1, gap: 6, alignItems: 'flex-start' },
-  nome: { fontSize: 22, fontWeight: '800', color: cores.texto },
-  detalhe: { fontSize: 15, fontWeight: '600', color: cores.textoSuave },
+  nome: { fontSize: fonte.pergunta, fontWeight: peso.forte, color: cores.texto },
+  detalhe: { fontSize: fonte.texto, fontWeight: peso.medio, color: cores.textoSuave },
   marca: {
     width: 32,
     height: 32,

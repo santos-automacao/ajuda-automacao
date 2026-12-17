@@ -6,11 +6,6 @@ import { ilustracoes, type NomeIlustracao } from '@/dados/ilustracoes';
 export function Ilustracao({ nome, tamanho = 64 }: { nome: NomeIlustracao; tamanho?: number }) {
   const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ilustracoes[nome])}`;
   return (
-    <Image
-      source={{ uri }}
-      style={{ width: tamanho, height: tamanho }}
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-    />
+    <Image source={{ uri }} style={{ width: tamanho, height: tamanho }} aria-hidden />
   );
 }

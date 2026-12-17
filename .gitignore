@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# fotos das telas (npm run fotos)
+fotos/

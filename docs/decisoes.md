@@ -130,3 +130,16 @@ Registro das conversas de planejamento, para continuar o projeto em qualquer com
 - **Voltar no Imóvel (dono):** a tela do Imóvel (passo 1) ganhou o botão "Voltar" para o Início, igual ao de "Meus orçamentos". Muda o que foi decidido no visual vidro ("No Imóvel não há Voltar").
 - **Telefone formatado enquanto digita (dono):** todo campo de telefone (cliente, eletricista, Administração) vira `(16) 99999-9999` na hora. Fixo com 10 números fica `(16) 3333-4444`. Quem cola "+55 16 ..." tem o 55 tirado. Função em `src/logica/telefone.ts`.
 - **Perfil da nuvem não apaga o do aparelho (Claude):** ao entrar, nome, telefone e valores da nuvem só substituem os do aparelho quando têm conteúdo. Motivo: a conta do administrador foi criada sem telefone, e o telefone sumia do passo 6 a cada entrada. O telefone sobe para a nuvem quando o orçamento chega na Proposta.
+
+## 11/12/2026 — Visual novo: letra menor, fundo cinza e barra de abas
+
+Feito na branch `visual-novo` (11 a 17/12/2026). Detalhes em `docs/superpowers/specs/2026-12-11-visual-novo-design.md`.
+
+- **Letra menor, botões grandes (dono):** a letra grande obrigava a rolar o tempo todo no celular. Agora o texto tem 15 px, as perguntas 22 px e a letra Source Sans 3 (`@expo-google-fonts/source-sans-3`). Os botões continuam com 60 px. A letra do sistema do aparelho é respeitada até 1,3×.
+- **Estilo do app do vídeo (dono):** fundo cinza bem claro (`#F3F4F7`), cartões brancos, uma cor forte (azul `#1565D8`). **O visual "vidro" de 07/12/2026 saiu.** Ícones de traço fino feitos para o app; os desenhos dos cômodos e itens continuam.
+- **Barra de abas embaixo (dono):** Início, Meus orçamentos e Minha conta, para ver os orçamentos a qualquer momento. Ela **some dentro dos 6 passos do orçamento**, onde fica a barra com Voltar e Continuar. O ✕ no alto dos passos volta ao Início. Feita com as abas do Expo Router (caminho 1).
+- **Minha conta (nova):** e-mail, Administração (só para o administrador), Sair da conta e a versão do app. Saíram do Início.
+- **Movimento curto (Claude, seguindo o repositório `emilkowalski/skills`):** o botão encolhe um pouco ao tocar, o fundo da aba desliza, o número do contador entra suave, a barrinha do passo enche e os avisos aparecem com fade. Nada passa de 300 ms. Com "reduzir movimento" ligado no aparelho, tudo fica parado.
+- **Vibração curta no celular (Claude):** no − e no +, no Continuar e quando o PDF fica pronto (`expo-haptics`). No site não vibra.
+- **Fotos das telas (Claude):** `npm run fotos` entra com a conta de teste (`.env.local`, fora do git) e tira fotos em 390 e 1366 px na pasta `fotos/` (também fora do git). Usa `playwright-core` com o Edge.
+- O protótipo em `docs/prototipo/` ficou como registro do visual antigo.

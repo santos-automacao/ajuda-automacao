@@ -1,13 +1,17 @@
 // Blocos de apoio: grade responsiva, avisos, cartões, campos de texto e de valor.
 import { Children, isValidElement, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, TextInput, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { formatarNumero, lerReais } from '@/logica/dinheiro';
 import { formatarTelefone, telefoneAoDigitar } from '@/logica/telefone';
-import { cores, LARGURA_DUAS_COLUNAS, raio, sombra } from '@/tema';
+import { cores, espaco, fonte, LARGURA_DUAS_COLUNAS, LIMITE_LETRA_SISTEMA, movimento, peso, raio, sombra } from '@/tema';
 
 import { Ilustracao } from './Ilustracao';
+import { Icone, type NomeIcone } from './Icone';
+import { estiloEntrada, Texto } from './Texto';
+import { entradaSuave } from './Tocavel';
 
 /** Uma coluna no celular, duas no notebook. */
 export function Grade({ children }: { children: ReactNode }) {
@@ -60,9 +64,9 @@ export function Cartao({ children, estilo }: { children: ReactNode; estilo?: Sty
 /** Nome pequeno no alto do cartão ("Você", "Cliente", "Serviços adicionais"). */
 export function TituloSecao({ children }: { children: ReactNode }) {
   return (
-    <Text style={s.tituloSecao} accessibilityRole="header">
+    <Texto style={s.tituloSecao} accessibilityRole="header">
       {children}
-    </Text>
+    </Texto>
   );
 }
 
@@ -75,23 +79,29 @@ interface AvisoProps {
   children?: ReactNode;
 }
 
+// Aviso entra subindo 4 px com fade e sai só com fade.
+const SAIDA_AVISO = FadeOut.duration(movimento.rapido).reduceMotion(ReduceMotion.System);
+
 export function Aviso({ titulo, itens, nivel = 'atencao', ilustracao, children }: AvisoProps) {
   const estilo = nivel === 'atencao' ? s.atencao : nivel === 'sucesso' ? s.sucesso : s.info;
   const corTitulo = nivel === 'atencao' ? s.tituloAtencao : nivel === 'sucesso' ? s.tituloSucesso : null;
   const corTexto = nivel === 'atencao' ? s.textoAtencao : nivel === 'sucesso' ? s.textoSucesso : null;
+  const semMovimento = useReducedMotion();
   return (
-    <View style={[s.aviso, estilo]} accessibilityRole="summary">
+    <Animated.View
+      exiting={SAIDA_AVISO}
+      style={[s.aviso, estilo, !semMovimento && entradaSuave(4, movimento.aviso)]} accessibilityRole="summary">
       {ilustracao ? <Ilustracao nome={ilustracao} tamanho={44} /> : null}
       <View style={s.avisoCorpo}>
-        {titulo ? <Text style={[s.avisoTitulo, corTitulo]}>{titulo}</Text> : null}
+        {titulo ? <Texto style={[s.avisoTitulo, corTitulo]}>{titulo}</Texto> : null}
         {itens?.map((item) => (
-          <Text key={item} style={[s.avisoTexto, corTexto]}>
+          <Texto key={item} style={[s.avisoTexto, corTexto]}>
             {item}
-          </Text>
+          </Texto>
         ))}
         {children}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -100,8 +110,36 @@ export function Selo({ texto, cor = 'atencao' }: { texto: string; cor?: 'atencao
   const corTexto = cor === 'atencao' ? s.seloTextoAtencao : cor === 'sucesso' ? s.seloTextoSucesso : s.seloTextoInfo;
   return (
     <View style={[s.selo, estilo]}>
-      <Text style={[s.seloTexto, corTexto]}>{texto}</Text>
+      <Texto style={[s.seloTexto, corTexto]}>{texto}</Texto>
     </View>
+  );
+}
+
+interface LinhaMenuProps {
+  icone: NomeIcone;
+  texto: string;
+  detalhe?: string;
+  onPress: () => void;
+  /** Ação que tira algo (ex.: "Sair da conta"): texto e ícone vermelhos. */
+  perigo?: boolean;
+}
+
+/** Linha de menu: ícone, texto (e detalhe) e seta › (Minha conta). */
+export function LinhaMenu({ icone, texto, detalhe, onPress, perigo }: LinhaMenuProps) {
+  const cor = perigo ? cores.perigo : cores.texto;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={detalhe ? `${texto}. ${detalhe}` : texto}
+      onPress={onPress}
+      style={({ pressed }) => [s.linhaMenu, pressed && s.linhaMenuPressionada]}>
+      <Icone nome={icone} cor={perigo ? cores.perigo : cores.textoSuave} />
+      <View style={s.linhaMenuTextos}>
+        <Texto style={[s.linhaMenuTexto, { color: cor }]}>{texto}</Texto>
+        {detalhe ? <Texto style={s.linhaMenuDetalhe}>{detalhe}</Texto> : null}
+      </View>
+      {perigo ? null : <Icone nome="seta" tamanho={20} />}
+    </Pressable>
   );
 }
 
@@ -122,11 +160,13 @@ const PREENCHER = { nome: 'name', telefone: 'tel', email: 'email', senha: 'curre
 export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder, onConfirmar }: CampoTextoProps) {
   const ehSenha = tipo === 'senha' || tipo === 'senha-nova';
   const [mostrar, setMostrar] = useState(false);
+  const [foco, setFoco] = useState(false);
   return (
     <View style={s.campo}>
-      <Text style={s.rotulo}>{rotulo}</Text>
+      <Texto style={s.rotulo}>{rotulo}</Texto>
       <View style={s.linhaEntrada}>
         <TextInput
+          maxFontSizeMultiplier={LIMITE_LETRA_SISTEMA}
           value={tipo === 'telefone' ? formatarTelefone(valor) : valor}
           onChangeText={tipo === 'telefone' ? (texto) => onMudar(telefoneAoDigitar(formatarTelefone(valor), texto)) : onMudar}
           placeholder={placeholder}
@@ -137,8 +177,10 @@ export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder,
           autoComplete={PREENCHER[tipo]}
           secureTextEntry={ehSenha && !mostrar}
           onSubmitEditing={onConfirmar}
+          onFocus={() => setFoco(true)}
+          onBlur={() => setFoco(false)}
           accessibilityLabel={rotulo}
-          style={[s.entrada, s.entradaFlex]}
+          style={[s.entrada, s.entradaFlex, foco && s.focado]}
         />
         {ehSenha ? (
           <Pressable
@@ -146,7 +188,8 @@ export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder,
             accessibilityLabel={mostrar ? 'Esconder a senha' : 'Mostrar a senha'}
             onPress={() => setMostrar(!mostrar)}
             style={({ pressed }) => [s.olho, pressed && s.olhoPressionado]}>
-            <Text style={s.olhoTexto}>{mostrar ? '🙈 Esconder' : '👁 Mostrar'}</Text>
+            <Icone nome="olho" tamanho={20} cor={cores.primaria} />
+            <Texto style={s.olhoTexto}>{mostrar ? 'Esconder' : 'Mostrar'}</Texto>
           </Pressable>
         ) : null}
       </View>
@@ -157,10 +200,12 @@ export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder,
 /** Campo de dinheiro: aceita "80", "80,50" ou "1.200,00". Ocupa a largura que sobrar. */
 export function CampoValor({ valor, onMudar, rotulo }: { valor: number | null; onMudar: (v: number | null) => void; rotulo: string }) {
   const [texto, setTexto] = useState(valor !== null ? formatarNumero(valor) : '');
+  const [foco, setFoco] = useState(false);
   return (
-    <View style={s.valorCaixa}>
-      <Text style={s.prefixo}>R$</Text>
+    <View style={[s.valorCaixa, foco && s.focado]}>
+      <Texto style={s.prefixo}>R$</Texto>
       <TextInput
+        maxFontSizeMultiplier={LIMITE_LETRA_SISTEMA}
         value={texto}
         onChangeText={(t) => {
           setTexto(t);
@@ -170,6 +215,8 @@ export function CampoValor({ valor, onMudar, rotulo }: { valor: number | null; o
         placeholderTextColor={cores.desabilitado}
         keyboardType="decimal-pad"
         accessibilityLabel={rotulo}
+        onFocus={() => setFoco(true)}
+        onBlur={() => setFoco(false)}
         style={s.valorEntrada}
       />
     </View>
@@ -186,70 +233,85 @@ const s = StyleSheet.create({
   cartao: {
     backgroundColor: cores.cartao,
     borderRadius: raio.cartao,
-    borderWidth: 1,
-    borderColor: cores.bordaVidro,
-    padding: 16,
-    gap: 12,
+    padding: espaco.dentroCartao,
+    gap: espaco.entreCartoes,
     flexGrow: 1,
     ...sombra,
   },
-  tituloSecao: { fontSize: 15, fontWeight: '800', color: cores.textoSuave, paddingHorizontal: 4 },
-  aviso: { flexDirection: 'row', gap: 12, borderRadius: raio.cartao, borderWidth: 2, padding: 14 },
+  tituloSecao: { fontSize: fonte.detalhe, fontWeight: peso.medio, color: cores.textoSuave, paddingHorizontal: 4 },
+  aviso: { flexDirection: 'row', gap: 12, borderRadius: raio.cartao, borderWidth: 1, padding: 14 },
   avisoCorpo: { flex: 1, gap: 4 },
   atencao: { backgroundColor: cores.atencaoFundo, borderColor: cores.atencaoBorda },
   info: { backgroundColor: cores.infoFundo, borderColor: cores.infoBorda },
-  sucesso: { backgroundColor: cores.sucessoClaro, borderColor: '#9BD3AE' },
-  avisoTitulo: { fontSize: 16, fontWeight: '800', color: cores.texto },
+  sucesso: { backgroundColor: cores.sucessoClaro, borderColor: cores.sucessoBorda },
+  avisoTitulo: { fontWeight: peso.forte },
   tituloAtencao: { color: cores.atencaoTexto },
   tituloSucesso: { color: cores.sucessoTextoForte },
-  avisoTexto: { fontSize: 14, lineHeight: 20, color: cores.texto },
+  avisoTexto: { lineHeight: 21 },
   textoAtencao: { color: cores.atencaoCorpo },
   textoSucesso: { color: cores.sucessoTextoForte },
   selo: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
   seloAtencao: { backgroundColor: cores.seloAtencaoFundo },
   seloSucesso: { backgroundColor: cores.sucessoClaro },
   seloInfo: { backgroundColor: cores.seloInfoFundo },
-  seloTexto: { fontSize: 13, fontWeight: '700' },
+  seloTexto: { fontSize: fonte.detalhe, fontWeight: peso.medio },
   seloTextoAtencao: { color: cores.seloAtencaoTexto },
   seloTextoSucesso: { color: cores.sucessoTexto },
   seloTextoInfo: { color: cores.seloInfoTexto },
+  linhaMenu: {
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingHorizontal: espaco.dentroCartao,
+    paddingVertical: 10,
+    backgroundColor: cores.cartao,
+  },
+  linhaMenuPressionada: { backgroundColor: cores.trilho },
+  linhaMenuTextos: { flex: 1 },
+  linhaMenuTexto: { fontSize: fonte.botao, fontWeight: peso.medio },
+  linhaMenuDetalhe: { fontSize: fonte.detalhe, color: cores.textoSuave, marginTop: 1 },
   campo: { gap: 6 },
-  rotulo: { fontSize: 14, fontWeight: '700', color: cores.textoSuave },
+  rotulo: { fontSize: fonte.detalhe, fontWeight: peso.medio, color: cores.textoSuave },
   entrada: {
-    height: 54,
+    minHeight: 52,
     borderWidth: 1,
-    borderColor: cores.bordaControle,
+    borderColor: cores.borda,
     borderRadius: raio.campo,
     paddingHorizontal: 14,
-    fontSize: 17,
-    color: cores.texto,
+    ...estiloEntrada,
+    outlineWidth: 0,
     backgroundColor: cores.campo,
   },
   linhaEntrada: { flexDirection: 'row', gap: 8 },
+  /** Campo onde está o cursor: borda azul no lugar do contorno quadrado do navegador. */
+  focado: { borderColor: cores.primaria },
   entradaFlex: { flex: 1, minWidth: 0 },
   olho: {
-    minHeight: 54,
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     borderWidth: 1,
-    borderColor: cores.bordaControle,
+    borderColor: cores.borda,
     borderRadius: raio.campo,
     paddingHorizontal: 12,
-    justifyContent: 'center',
     backgroundColor: cores.campo,
   },
   olhoPressionado: { backgroundColor: cores.trilho },
-  olhoTexto: { fontSize: 16, fontWeight: '700', color: cores.primaria },
+  olhoTexto: { fontWeight: peso.medio, color: cores.primaria },
   valorCaixa: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 50,
+    minHeight: 50,
     borderWidth: 1,
-    borderColor: cores.bordaControle,
+    borderColor: cores.borda,
     borderRadius: raio.campo,
     backgroundColor: cores.campo,
     paddingHorizontal: 12,
   },
-  prefixo: { fontSize: 14, fontWeight: '800', color: cores.textoSuave },
-  valorEntrada: { flex: 1, minWidth: 0, height: 48, padding: 0, fontSize: 17, fontWeight: '700', color: cores.texto },
+  prefixo: { fontSize: fonte.detalhe, fontWeight: peso.forte, color: cores.textoSuave },
+  valorEntrada: { flex: 1, minWidth: 0, minHeight: 48, padding: 0, ...estiloEntrada, fontWeight: peso.forte, outlineWidth: 0 },
 });

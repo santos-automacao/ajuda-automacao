@@ -2,12 +2,12 @@
 // Login obrigatório e só o administrador cria contas (decisões do dono, 29/11/2026).
 // Depois: entrar com código enviado por e-mail.
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { Aviso, CampoTexto, Cartao } from '@/componentes/Blocos';
+import { Aviso, CampoTexto } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
-import { Ilustracao } from '@/componentes/Ilustracao';
 import { Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import { useSessao, type Resultado } from '@/estado/sessao';
 import { cores, fonte } from '@/tema';
 
@@ -69,13 +69,6 @@ export default function Entrar() {
 
   return (
     <Tela titulo={textos.titulo} subtitulo={textos.subtitulo}>
-      {modo === 'entrar' ? (
-        <Cartao estilo={s.topo}>
-          <Ilustracao nome="imovel_casa" tamanho={96} />
-          <Text style={s.marca}>Ajuda Automação</Text>
-        </Cartao>
-      ) : null}
-
       <CampoTexto rotulo="E-mail" tipo="email" valor={email} onMudar={setEmail} placeholder="seunome@gmail.com" onConfirmar={confirmar} />
       {modo !== 'esqueci' ? (
         <CampoTexto rotulo="Senha" tipo="senha" valor={senha} onMudar={setSenha} onConfirmar={confirmar} />
@@ -89,7 +82,7 @@ export default function Entrar() {
       {modo === 'entrar' ? (
         <>
           <Botao variante="link" texto="Esqueci a senha" onPress={() => trocar('esqueci')} />
-          <Text style={s.nota}>Ainda não tem conta? Peça ao administrador do app para criar a sua.</Text>
+          <Texto style={s.nota}>Ainda não tem conta? Peça ao administrador do app para criar a sua.</Texto>
         </>
       ) : (
         <Botao variante="secundario" texto="← Voltar para entrar" onPress={() => trocar('entrar')} />
@@ -99,7 +92,5 @@ export default function Entrar() {
 }
 
 const s = StyleSheet.create({
-  topo: { alignItems: 'center', paddingVertical: 20 },
-  marca: { fontSize: fonte.subtitulo + 2, fontWeight: '800', color: cores.primaria },
-  nota: { fontSize: fonte.pequeno, color: cores.textoSuave, textAlign: 'center', lineHeight: 21 },
+  nota: { fontSize: fonte.detalhe, color: cores.textoSuave, textAlign: 'center', lineHeight: 19 },
 });

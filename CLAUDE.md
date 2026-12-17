@@ -30,11 +30,15 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 
 - Uma pergunta por tela. Botões grandes (mínimo 60 px), sempre com desenho e texto.
 - Cômodos e itens em blocos: desenho em cima, nome embaixo e `[ − ] 2 [ + ]` no pé (2 colunas no celular, 3 no notebook).
-- Visual "vidro": fundo pastel claro, cartões brancos meio transparentes, botão principal escuro. Cores e medidas só em `src/tema.ts`.
+- Visual claro: fundo cinza `#F3F4F7`, cartões brancos, uma cor forte (azul `#1565D8`), letra Source Sans 3 em tamanho médio. Cores, medidas, fonte e movimento só em `src/tema.ts`.
+- Barra de abas embaixo (Início, Meus orçamentos, Minha conta), escondida dentro dos passos.
+- Letra do sistema: acompanha até 1,3×.
+- Movimento curto (até 300 ms) e parado com "reduzir movimento" do aparelho.
 - Nada de digitar no levantamento; só no passo 6 (nomes, telefones, valores).
-- Barra fixa embaixo com "Voltar" e "Continuar" (visual em `docs/prototipo/`).
+- Nos passos: barra fixa embaixo com "Voltar" e "Continuar" e ✕ no alto para voltar ao Início.
 - Palavras de eletricista, não de informática ("teclas do interruptor", "fio neutro", "127 V (110)").
 - Funciona sem internet; salva sozinho a cada toque.
+- Fotos das telas: `npm run fotos` (credenciais de teste em `.env.local`).
 
 ## Onde paramos (29/11/2026)
 
@@ -50,6 +54,7 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
   2. O dono testar a tela Administração (cadastrar eletricista de teste → entrar como ele). Depois o Claude confere no banco e apaga o eletricista de teste.
   3. Conferir no painel: "Allow new users to sign up" desligado e "Confirm email" desligado.
   4. Site URL / Redirect URLs com o endereço da Vercel (anotar o endereço aqui).
+- **11 a 17/12/2026: visual novo** na branch `visual-novo` (letra menor Source Sans 3, fundo cinza, barra de abas, Minha conta, movimento e vibração). Decisões em `docs/decisoes.md`. Falta o dono testar no celular com Expo Go (fonte, vibração, barra acima da faixa de gestos, letra do sistema no máximo) e juntar o PR. A conta de teste ficou com alguns orçamentos "Teste Visual".
 - Para continuar em outro computador: `git fetch origin` → `git checkout login-e-orcamentos` → `git pull` → `npm install`.
 
 ## Estado atual (18/11/2026)
@@ -75,6 +80,7 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
    - **Tarefa futura: ligar a confirmação de e-mail.** Antes de ligar: (a) Site URL e Redirect URLs com o endereço da Vercel (Authentication → URL Configuration); (b) configurar um SMTP próprio (ex.: Resend), porque o e-mail do plano grátis tem limite baixo por hora; (c) testar criar conta → e-mail → link → entrar. O app já trata os dois casos (com e sem confirmação), não precisa mudar código.
 5. Mostrar no app a "opção nacional" de cada tipo de aparelho e os "mais escolhidos pelos eletricistas".
 6. Depois: link para o cliente aprovar, 3 pacotes, Apartamento e Comércio.
+7. **Ideia (10/12/2026): página de apresentação pública** para o eletricista que ainda não conhece o app (hoje quem abre o site cai direto no "Entrar" e não vê nada sem conta). Mostraria o que o app faz e como pedir uma conta ao administrador. Ainda não decidido; conversar antes de fazer.
 
 ## Tecnologia
 
@@ -84,6 +90,7 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
   - GitHub Pages: o endereço-base vem da variável `BASE_URL` (ver `app.config.ts` e `.github/workflows/pages.yml`).
 - Armazenamento local: `@react-native-async-storage/async-storage` (projeto em andamento, sessão do login, fila de orçamentos sem internet).
 - Login: Supabase Auth (`src/estado/sessao.tsx`); telas `entrar`, `nova-senha`, `admin`; proteção com `Stack.Protected` em `src/app/_layout.tsx`. Papel do usuário em `perfis.papel` (eletricista/admin). Edge Function `supabase/functions/admin-eletricistas` (cria conta e senha provisória; usa a chave secreta, que nunca vai no app). Orçamentos na nuvem: `src/logica/nuvem.ts` (fila + funções `salvar_orcamento`/`salvar_perfil` do banco); lista em `src/app/orcamentos.tsx`.
+- Visual (11/12/2026): letra Source Sans 3 carregada em `src/app/_layout.tsx`; abas em `src/app/(abas)/` com `src/componentes/BarraAbas.tsx`; toque que encolhe em `Tocavel.tsx` (Reanimated); vibração em `src/logica/vibrar.ts` (expo-haptics).
 - PDF: no navegador abre a janela de impressão (`src/logica/pdf.web.ts`); no celular usa expo-print + expo-sharing (`src/logica/pdf.ts`).
 - Desenhos (07/12/2026): mistura de Fluent Emoji 3D (MIT), Noto Emoji (Apache 2.0) e desenhos próprios no mesmo estilo; licenças em `design/ilustracoes/LICENCAS.md`. SVG em `design/ilustracoes/svg/`, convertidos em `src/dados/ilustracoes.ts`. No navegador viram imagem (`Ilustracao.web.tsx`); no celular, react-native-svg (`Ilustracao.tsx`).
 - Planilha lida com `read-excel-file` (o exceljs falha com planilhas que têm imagens). Para gravar na planilha, editar o XML da aba: openpyxl/exceljs apagam os desenhos.

@@ -1,11 +1,12 @@
 // Administração (só a conta de administrador vê): cadastrar eletricista com senha provisória,
 // mandar o acesso pelo WhatsApp e ver a lista. Decisões do dono, 29/11/2026.
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { Aviso, CampoTexto, Cartao, Selo, TituloSecao } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
 import { Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import {
   criarEletricista,
   gerarSenhaProvisoria,
@@ -16,7 +17,7 @@ import {
 } from '@/logica/admin';
 import { voltarOu } from '@/logica/navegar';
 import { linkWhatsapp } from '@/logica/proposta';
-import { cores, fonte } from '@/tema';
+import { cores, fonte, peso, raio } from '@/tema';
 
 function dataCurta(iso: string | null): string {
   if (!iso) return '';
@@ -37,7 +38,7 @@ function EnviarAcesso({ acesso, titulo, onFechar }: { acesso: Acesso; titulo: st
   const texto = textoAcesso(acesso.nome, acesso.email, acesso.senha);
   return (
     <Aviso nivel="sucesso" titulo={titulo}>
-      <Text style={s.mensagem}>{texto}</Text>
+      <Texto style={s.mensagem}>{texto}</Texto>
       <Botao
         variante="whatsapp"
         texto="Enviar o acesso no WhatsApp"
@@ -109,7 +110,11 @@ export default function Administracao() {
   }
 
   return (
-    <Tela titulo="Administração" subtitulo="Cadastre os eletricistas que vão usar o app." voltar={() => voltarOu('/')}>
+    <Tela
+      cabecalho="voltar"
+      tituloCabecalho="Administração"
+      aoVoltarTopo={() => voltarOu('/conta')}
+      subtitulo="Cadastre os eletricistas que vão usar o app.">
       <TituloSecao>Cadastrar eletricista</TituloSecao>
       {criado ? (
         <EnviarAcesso acesso={criado} titulo={`Conta criada para ${criado.nome}!`} onFechar={() => setCriado(null)} />
@@ -120,7 +125,7 @@ export default function Administracao() {
           <CampoTexto rotulo="E-mail (é o login dele)" tipo="email" valor={email} onMudar={setEmail} placeholder="nome@gmail.com" />
           <CampoTexto rotulo="Senha provisória" tipo="nome" valor={senha} onMudar={setSenha} />
           <Botao variante="link" texto="Gerar outra senha" onPress={() => setSenha(gerarSenhaProvisoria())} />
-          <Text style={s.dica}>Ele troca essa senha na primeira vez que entrar.</Text>
+          <Texto style={s.dica}>Ele troca essa senha na primeira vez que entrar.</Texto>
           {erro ? <Aviso itens={[erro]} /> : null}
           <Botao texto={aguarde ? 'Aguarde...' : 'Cadastrar'} onPress={cadastrar} desabilitado={aguarde} />
         </Cartao>
@@ -132,7 +137,7 @@ export default function Administracao() {
           <Botao variante="secundario" texto="Tentar de novo" onPress={() => setRecarregar((n) => n + 1)} />
         </Aviso>
       ) : null}
-      {!lista && !erroLista ? <Text style={s.dica}>Carregando...</Text> : null}
+      {!lista && !erroLista ? <Texto style={s.dica}>Carregando...</Texto> : null}
       {acessoNovo ? (
         <EnviarAcesso acesso={acessoNovo} titulo={`Senha provisória nova de ${acessoNovo.nome || acessoNovo.email}`} onFechar={() => setAcessoNovo(null)} />
       ) : null}
@@ -140,15 +145,15 @@ export default function Administracao() {
       {lista?.map((e) => (
         <Cartao key={e.id}>
           <View style={s.cabeca}>
-            <Text style={s.nome}>{e.nome || 'Sem nome'}</Text>
+            <Texto style={s.nome}>{e.nome || 'Sem nome'}</Texto>
             {e.papel === 'admin' ? <Selo texto="Administrador" cor="info" /> : null}
             {e.trocarSenha ? <Selo texto="Ainda com senha provisória" /> : null}
           </View>
-          <Text style={s.linha}>{e.email}</Text>
-          {e.telefone ? <Text style={s.linha}>{e.telefone}</Text> : null}
-          <Text style={s.linha}>
+          <Texto style={s.linha}>{e.email}</Texto>
+          {e.telefone ? <Texto style={s.linha}>{e.telefone}</Texto> : null}
+          <Texto style={s.linha}>
             {e.orcamentos} orçamento(s) · {e.ultimoAcesso ? `último acesso ${dataCurta(e.ultimoAcesso)}` : 'ainda não entrou'}
-          </Text>
+          </Texto>
           {e.papel !== 'admin' && trocandoDe !== e.id ? (
             <Botao
               variante="secundario"
@@ -176,17 +181,19 @@ export default function Administracao() {
 }
 
 const s = StyleSheet.create({
-  dica: { fontSize: fonte.pequeno, color: cores.textoSuave },
+  dica: { fontSize: fonte.detalhe, color: cores.textoSuave },
   mensagem: {
-    fontSize: fonte.pequeno,
+    fontSize: fonte.detalhe,
     color: cores.texto,
     backgroundColor: cores.cartao,
-    borderRadius: 10,
+    borderRadius: raio.campo,
+    borderWidth: 1,
+    borderColor: cores.borda,
     padding: 12,
     lineHeight: 21,
   },
   cabeca: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  nome: { fontSize: fonte.texto + 1, fontWeight: '800', color: cores.texto },
-  linha: { fontSize: fonte.pequeno + 1, color: cores.textoSuave },
+  nome: { fontSize: fonte.tituloCartao, fontWeight: peso.medio },
+  linha: { color: cores.textoSuave },
   troca: { gap: 10 },
 });
