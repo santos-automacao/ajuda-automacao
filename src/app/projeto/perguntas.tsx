@@ -2,17 +2,18 @@
 // Referência: docs/prototipo/4-perguntas.html
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useRef } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Cartao } from '@/componentes/Blocos';
 import { BotaoOpcao } from '@/componentes/Botoes';
 import { Contador } from '@/componentes/Contador';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import { useApp, useMarcarTela, type Respostas } from '@/estado/projeto';
 import { irPara, voltarOu } from '@/logica/navegar';
 import { opcaoSelecionada, perguntasDoProjeto, respondida, valorDaOpcao, type Opcao } from '@/logica/perguntas';
-import { cores, LARGURA_MAXIMA } from '@/tema';
+import { cores, entrelinha, fonte, LARGURA_MAXIMA, peso } from '@/tema';
 
 /** Largura máxima das perguntas e respostas no notebook. */
 const LARGURA_PERGUNTA = 560;
@@ -90,13 +91,13 @@ export default function TelaPerguntas() {
 
       <Cartao estilo={[s.largura, s.pergunta]}>
         <Ilustracao nome={pergunta.ilustracao} tamanho={120} />
-        <Text style={s.contagem}>
+        <Texto style={s.contagem}>
           Pergunta {indice + 1} de {lista.length}
-        </Text>
-        <Text style={s.titulo} accessibilityRole="header">
+        </Texto>
+        <Texto style={s.titulo} accessibilityRole="header">
           {pergunta.titulo}
-        </Text>
-        <Text style={s.ajuda}>{pergunta.ajuda}</Text>
+        </Texto>
+        <Texto style={s.ajuda}>{pergunta.ajuda}</Texto>
       </Cartao>
 
       <View style={[s.largura, s.opcoes]} accessibilityRole="radiogroup" accessibilityLabel={pergunta.titulo}>
@@ -113,7 +114,7 @@ export default function TelaPerguntas() {
 
       {pergunta.contador && typeof atual === 'number' && atual > 0 ? (
         <Cartao estilo={[s.largura, s.quantas]}>
-          <Text style={s.quantasTexto}>Quantas tomadas?</Text>
+          <Texto style={s.quantasTexto}>Quantas tomadas?</Texto>
           <Contador
             valor={atual}
             minimo={1}
@@ -134,17 +135,17 @@ const s = StyleSheet.create({
     gap: 6,
     padding: 10,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.55)',
+    backgroundColor: cores.cartao,
     borderWidth: 1,
     borderColor: cores.borda,
   },
   casa: { borderRadius: 16, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   casaAtual: { borderColor: cores.primaria, backgroundColor: cores.cartao },
   pergunta: { alignItems: 'center', gap: 12, paddingVertical: 22, paddingHorizontal: 18, flexGrow: 0 },
-  contagem: { fontSize: 14, fontWeight: '700', color: cores.textoSuave },
-  titulo: { fontSize: 24, fontWeight: '800', lineHeight: 30, color: cores.texto, textAlign: 'center' },
-  ajuda: { fontSize: 16, lineHeight: 24, color: cores.textoSuave, textAlign: 'center' },
+  contagem: { fontSize: fonte.texto, fontWeight: peso.forte, color: cores.textoSuave },
+  titulo: { fontSize: fonte.pergunta, fontWeight: peso.forte, lineHeight: entrelinha.pergunta, color: cores.texto, textAlign: 'center' },
+  ajuda: { fontSize: fonte.tituloCartao, lineHeight: entrelinha.texto, color: cores.textoSuave, textAlign: 'center' },
   opcoes: { gap: 10 },
   quantas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', flexGrow: 0 },
-  quantasTexto: { fontSize: 18, fontWeight: '800', color: cores.texto },
+  quantasTexto: { fontSize: fonte.tituloCartao, fontWeight: peso.forte, color: cores.texto },
 });

@@ -2,18 +2,19 @@
 // Referência: docs/prototipo/5-equipamentos.html
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Aviso, Cartao, Grade, Selo, TituloSecao } from '@/componentes/Blocos';
 import { BotaoPequeno } from '@/componentes/Botoes';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import { marcaModelo, type Produto } from '@/dados/catalogo';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { useApp, useMarcarTela } from '@/estado/projeto';
 import { irPara, voltarOu } from '@/logica/navegar';
 import { desenhoDoServico, recomendar, type Linha } from '@/logica/recomendar';
-import { cores, raio, sombra } from '@/tema';
+import { cores, entrelinha, fonte, peso, raio, sombra } from '@/tema';
 
 const NOME_ASSISTENTE = { alexa: 'Alexa', google: 'Google', nenhum: 'Sem assistente' } as const;
 
@@ -79,8 +80,8 @@ export default function TelaLista() {
           {adicionais.map((servico) => (
             <View key={servico.servico} style={s.servico}>
               <Ilustracao nome={desenhoDoServico(servico.servico)} tamanho={36} />
-              <Text style={s.servicoNome}>{servico.servico}</Text>
-              <Text style={s.servicoQtd}>×{servico.quantidade}</Text>
+              <Texto style={s.servicoNome}>{servico.servico}</Texto>
+              <Texto style={s.servicoQtd}>×{servico.quantidade}</Texto>
             </View>
           ))}
         </Cartao>
@@ -96,7 +97,7 @@ function Ficha({ desenho, texto }: { desenho: NomeIlustracao; texto: string }) {
   return (
     <View style={s.ficha}>
       <Ilustracao nome={desenho} tamanho={26} />
-      <Text style={s.fichaTexto}>{texto}</Text>
+      <Texto style={s.fichaTexto}>{texto}</Texto>
     </View>
   );
 }
@@ -117,12 +118,12 @@ function CartaoLinha(props: {
       <View style={s.linhaTopo}>
         <Ilustracao nome={linha.ilustracao} tamanho={48} />
         <View style={s.linhaTextos}>
-          <Text style={s.rotulo}>{rotulo}</Text>
-          <Text style={s.produtoNome}>{p ? p.nome : linha.titulo}</Text>
-          <Text style={s.produtoMarca}>{p ? marcaModelo(p) : 'Produto a definir'}</Text>
+          <Texto style={s.rotulo}>{rotulo}</Texto>
+          <Texto style={s.produtoNome}>{p ? p.nome : linha.titulo}</Texto>
+          <Texto style={s.produtoMarca}>{p ? marcaModelo(p) : 'Produto a definir'}</Texto>
         </View>
         <View style={s.quantidade} accessible accessibilityLabel={`Quantidade: ${linha.quantidade}`}>
-          <Text style={s.quantidadeTexto}>×{linha.quantidade}</Text>
+          <Texto style={s.quantidadeTexto}>×{linha.quantidade}</Texto>
         </View>
       </View>
       <View style={s.linhaPe}>
@@ -137,7 +138,7 @@ function CartaoLinha(props: {
           onPress={onAbrir}
         />
       </View>
-      {linha.nota ? <Text style={s.nota}>{linha.nota}</Text> : null}
+      {linha.nota ? <Texto style={s.nota}>{linha.nota}</Texto> : null}
       {aberta ? (
         <View style={s.alternativas}>
           {linha.alternativas.map((alt) => (
@@ -147,8 +148,8 @@ function CartaoLinha(props: {
               accessibilityRole="button"
               accessibilityLabel={`Trocar por ${alt.nome}, ${marcaModelo(alt)}`}
               style={({ pressed }) => [s.alternativa, pressed && s.alternativaPressionada]}>
-              <Text style={s.alternativaNome}>{alt.nome}</Text>
-              <Text style={s.alternativaMarca}>{marcaModelo(alt)}</Text>
+              <Texto style={s.alternativaNome}>{alt.nome}</Texto>
+              <Texto style={s.alternativaMarca}>{marcaModelo(alt)}</Texto>
             </Pressable>
           ))}
         </View>
@@ -172,13 +173,13 @@ const s = StyleSheet.create({
     backgroundColor: cores.cartao,
     ...sombra,
   },
-  fichaTexto: { fontSize: 14, fontWeight: '700', color: cores.texto },
+  fichaTexto: { fontSize: fonte.texto, fontWeight: peso.forte, color: cores.texto },
   cartao: { padding: 14, gap: 10 },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   linhaTextos: { flex: 1, minWidth: 0, gap: 2 },
-  rotulo: { fontSize: 13, fontWeight: '700', color: cores.textoSuave },
-  produtoNome: { fontSize: 16, fontWeight: '800', lineHeight: 21, color: cores.texto },
-  produtoMarca: { fontSize: 14, color: cores.textoSuave },
+  rotulo: { fontSize: fonte.detalhe, fontWeight: peso.forte, color: cores.textoSuave },
+  produtoNome: { fontSize: fonte.tituloCartao, fontWeight: peso.forte, lineHeight: entrelinha.texto, color: cores.texto },
+  produtoMarca: { fontSize: fonte.texto, color: cores.textoSuave },
   quantidade: {
     minWidth: 48,
     height: 40,
@@ -188,10 +189,10 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
-  quantidadeTexto: { fontSize: 18, fontWeight: '800', color: '#FFFFFF' },
+  quantidadeTexto: { fontSize: fonte.tituloCartao, fontWeight: peso.forte, color: '#FFFFFF' },
   linhaPe: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   selos: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  nota: { fontSize: 13, color: cores.atencaoTexto, fontStyle: 'italic' },
+  nota: { fontSize: fonte.detalhe, color: cores.atencaoTexto, fontStyle: 'italic' },
   alternativas: { gap: 8 },
   alternativa: {
     minHeight: 54,
@@ -202,12 +203,12 @@ const s = StyleSheet.create({
     borderRadius: raio.campo,
     borderWidth: 1,
     borderColor: cores.borda,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: cores.cartao,
   },
   alternativaPressionada: { backgroundColor: cores.cartao },
-  alternativaNome: { fontSize: 15, fontWeight: '700', color: cores.texto },
-  alternativaMarca: { fontSize: 13, color: cores.textoSuave },
+  alternativaNome: { fontSize: fonte.texto, fontWeight: peso.forte, color: cores.texto },
+  alternativaMarca: { fontSize: fonte.detalhe, color: cores.textoSuave },
   servico: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  servicoNome: { flex: 1, fontSize: 15, fontWeight: '700', color: cores.texto },
-  servicoQtd: { fontSize: 16, fontWeight: '800', color: cores.texto },
+  servicoNome: { flex: 1, fontSize: fonte.texto, fontWeight: peso.forte, color: cores.texto },
+  servicoQtd: { fontSize: fonte.tituloCartao, fontWeight: peso.forte, color: cores.texto },
 });

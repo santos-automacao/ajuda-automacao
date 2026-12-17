@@ -152,6 +152,7 @@ const PREENCHER = { nome: 'name', telefone: 'tel', email: 'email', senha: 'curre
 export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder, onConfirmar }: CampoTextoProps) {
   const ehSenha = tipo === 'senha' || tipo === 'senha-nova';
   const [mostrar, setMostrar] = useState(false);
+  const [foco, setFoco] = useState(false);
   return (
     <View style={s.campo}>
       <Texto style={s.rotulo}>{rotulo}</Texto>
@@ -168,8 +169,10 @@ export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder,
           autoComplete={PREENCHER[tipo]}
           secureTextEntry={ehSenha && !mostrar}
           onSubmitEditing={onConfirmar}
+          onFocus={() => setFoco(true)}
+          onBlur={() => setFoco(false)}
           accessibilityLabel={rotulo}
-          style={[s.entrada, s.entradaFlex]}
+          style={[s.entrada, s.entradaFlex, foco && s.focado]}
         />
         {ehSenha ? (
           <Pressable
@@ -189,8 +192,9 @@ export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder,
 /** Campo de dinheiro: aceita "80", "80,50" ou "1.200,00". Ocupa a largura que sobrar. */
 export function CampoValor({ valor, onMudar, rotulo }: { valor: number | null; onMudar: (v: number | null) => void; rotulo: string }) {
   const [texto, setTexto] = useState(valor !== null ? formatarNumero(valor) : '');
+  const [foco, setFoco] = useState(false);
   return (
-    <View style={s.valorCaixa}>
+    <View style={[s.valorCaixa, foco && s.focado]}>
       <Texto style={s.prefixo}>R$</Texto>
       <TextInput
         maxFontSizeMultiplier={LIMITE_LETRA_SISTEMA}
@@ -203,6 +207,8 @@ export function CampoValor({ valor, onMudar, rotulo }: { valor: number | null; o
         placeholderTextColor={cores.desabilitado}
         keyboardType="decimal-pad"
         accessibilityLabel={rotulo}
+        onFocus={() => setFoco(true)}
+        onBlur={() => setFoco(false)}
         style={s.valorEntrada}
       />
     </View>
@@ -266,9 +272,12 @@ const s = StyleSheet.create({
     borderRadius: raio.campo,
     paddingHorizontal: 14,
     ...estiloEntrada,
+    outlineWidth: 0,
     backgroundColor: cores.campo,
   },
   linhaEntrada: { flexDirection: 'row', gap: 8 },
+  /** Campo onde está o cursor: borda azul no lugar do contorno quadrado do navegador. */
+  focado: { borderColor: cores.primaria },
   entradaFlex: { flex: 1, minWidth: 0 },
   olho: {
     minHeight: 52,
@@ -296,5 +305,5 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
   },
   prefixo: { fontSize: fonte.detalhe, fontWeight: peso.forte, color: cores.textoSuave },
-  valorEntrada: { flex: 1, minWidth: 0, height: 48, padding: 0, ...estiloEntrada, fontWeight: '700' },
+  valorEntrada: { flex: 1, minWidth: 0, minHeight: 48, padding: 0, ...estiloEntrada, fontWeight: peso.forte, outlineWidth: 0 },
 });

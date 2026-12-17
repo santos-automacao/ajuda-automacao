@@ -1,11 +1,12 @@
 // Passo 6 — dados do eletricista e do cliente, quem compra os equipamentos e valores.
 // Referência: docs/prototipo/6-valores.html
 import { Redirect } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Cartao, CampoTexto, CampoValor, TituloSecao } from '@/componentes/Blocos';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import { marcaModelo } from '@/dados/catalogo';
 import type { NomeIlustracao } from '@/dados/ilustracoes';
 import { useApp, useMarcarTela } from '@/estado/projeto';
@@ -13,7 +14,7 @@ import { formatarReais } from '@/logica/dinheiro';
 import { irPara, voltarOu } from '@/logica/navegar';
 import { calcularTotais } from '@/logica/proposta';
 import { desenhoDoServico, recomendar } from '@/logica/recomendar';
-import { cores } from '@/tema';
+import { cores, entrelinha, fonte, peso, sombraBarra } from '@/tema';
 
 export default function TelaValores() {
   const { estado, dispatch } = useApp();
@@ -82,9 +83,9 @@ export default function TelaValores() {
           <Escolha texto="O cliente compra" marcado={!eletricistaCompra} onPress={() => dispatch({ tipo: 'quemCompra', valor: 'cliente' })} />
           <Escolha texto="Eu compro e cobro" marcado={eletricistaCompra} onPress={() => dispatch({ tipo: 'quemCompra', valor: 'eletricista' })} />
         </View>
-        <Text style={s.explica}>
+        <Texto style={s.explica}>
           {eletricistaCompra ? 'Você informa o preço de cada equipamento.' : 'A proposta lista os equipamentos, sem preço.'}
-        </Text>
+        </Texto>
       </Cartao>
 
       {eletricistaCompra ? (
@@ -103,7 +104,7 @@ export default function TelaValores() {
             />
           ))}
           {semProduto > 0 ? (
-            <Text style={s.alerta}>{semProduto} item(ns) ainda sem produto definido não entram no total.</Text>
+            <Texto style={s.alerta}>{semProduto} item(ns) ainda sem produto definido não entram no total.</Texto>
           ) : null}
         </Cartao>
       ) : null}
@@ -126,16 +127,16 @@ export default function TelaValores() {
 
       <View style={s.total}>
         {eletricistaCompra ? (
-          <Text style={s.totalParte}>
+          <Texto style={s.totalParte}>
             Equipamentos {formatarReais(totais.totalEquipamentos)} + serviços {formatarReais(totais.totalServicos)}
-          </Text>
+          </Texto>
         ) : null}
-        <Text style={s.totalRotulo}>{eletricistaCompra ? 'Valor total' : 'Valor total dos serviços'}</Text>
-        <Text style={s.totalValor}>{formatarReais(totais.total)}</Text>
+        <Texto style={s.totalRotulo}>{eletricistaCompra ? 'Valor total' : 'Valor total dos serviços'}</Texto>
+        <Texto style={s.totalValor}>{formatarReais(totais.total)}</Texto>
         {avisos.map((aviso) => (
-          <Text key={aviso} style={s.totalAviso}>
+          <Texto key={aviso} style={s.totalAviso}>
             {aviso}
-          </Text>
+          </Texto>
         ))}
       </View>
     </Tela>
@@ -150,7 +151,7 @@ function Escolha({ texto, marcado, onPress }: { texto: string; marcado: boolean;
       accessibilityState={{ checked: marcado }}
       onPress={onPress}
       style={[s.escolha, marcado && s.escolhaMarcada]}>
-      <Text style={[s.escolhaTexto, marcado && s.escolhaTextoMarcada]}>{texto}</Text>
+      <Texto style={[s.escolhaTexto, marcado && s.escolhaTextoMarcada]}>{texto}</Texto>
     </Pressable>
   );
 }
@@ -168,12 +169,12 @@ function LinhaValor(props: {
     <View style={s.linha}>
       <View style={s.linhaTopo}>
         <Ilustracao nome={props.desenho} tamanho={32} />
-        <Text style={s.linhaTitulo}>{props.titulo}</Text>
+        <Texto style={s.linhaTitulo}>{props.titulo}</Texto>
       </View>
       <View style={s.linhaValores}>
-        <Text style={s.quantidade}>{props.quantidade} ×</Text>
+        <Texto style={s.quantidade}>{props.quantidade} ×</Texto>
         <CampoValor valor={props.valor} onMudar={props.onMudar} rotulo={props.rotulo} />
-        <Text style={s.subtotal}>{formatarReais(props.subtotal)}</Text>
+        <Texto style={s.subtotal}>{formatarReais(props.subtotal)}</Texto>
       </View>
     </View>
   );
@@ -184,27 +185,27 @@ const s = StyleSheet.create({
   trilho: { flexDirection: 'row', gap: 6, padding: 5, borderRadius: 22, backgroundColor: cores.trilho },
   escolha: { flex: 1, minHeight: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   escolhaMarcada: { backgroundColor: cores.primaria },
-  escolhaTexto: { fontSize: 15, fontWeight: '800', color: cores.texto, textAlign: 'center' },
+  escolhaTexto: { fontSize: fonte.texto, fontWeight: peso.forte, color: cores.texto, textAlign: 'center' },
   escolhaTextoMarcada: { color: '#FFFFFF' },
-  explica: { fontSize: 14, color: cores.textoSuave, paddingHorizontal: 4 },
+  explica: { fontSize: fonte.texto, color: cores.textoSuave, paddingHorizontal: 4 },
   cartaoLista: { gap: 4 },
-  alerta: { fontSize: 14, color: cores.atencaoTexto, fontWeight: '700', paddingTop: 8 },
+  alerta: { fontSize: fonte.texto, color: cores.atencaoTexto, fontWeight: peso.forte, paddingTop: 8 },
   linha: { gap: 8, borderTopWidth: 1, borderTopColor: cores.divisoria, paddingTop: 12, paddingBottom: 4 },
   linhaTopo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  linhaTitulo: { flex: 1, fontSize: 15, fontWeight: '700', lineHeight: 20, color: cores.texto },
+  linhaTitulo: { flex: 1, fontSize: fonte.texto, fontWeight: peso.forte, lineHeight: entrelinha.texto, color: cores.texto },
   linhaValores: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  quantidade: { fontSize: 14, color: cores.textoSuave, minWidth: 30 },
-  subtotal: { fontSize: 15, fontWeight: '800', color: cores.texto, minWidth: 92, textAlign: 'right' },
+  quantidade: { fontSize: fonte.texto, color: cores.textoSuave, minWidth: 30 },
+  subtotal: { fontSize: fonte.texto, fontWeight: peso.forte, color: cores.texto, minWidth: 92, textAlign: 'right' },
   total: {
     padding: 20,
     borderRadius: 26,
     backgroundColor: cores.primaria,
     alignItems: 'center',
     gap: 4,
-    boxShadow: '0 12px 30px rgba(31, 27, 46, 0.25)',
+    boxShadow: sombraBarra.boxShadow,
   },
-  totalParte: { fontSize: 13, fontWeight: '600', color: cores.textoSobreEscuro, textAlign: 'center' },
-  totalRotulo: { fontSize: 14, fontWeight: '700', color: cores.textoSobreEscuro },
-  totalValor: { fontSize: 36, fontWeight: '800', color: '#FFFFFF' },
-  totalAviso: { fontSize: 13, fontWeight: '600', color: cores.destaque, textAlign: 'center' },
+  totalParte: { fontSize: fonte.detalhe, fontWeight: peso.medio, color: cores.textoSobreEscuro, textAlign: 'center' },
+  totalRotulo: { fontSize: fonte.texto, fontWeight: peso.forte, color: cores.textoSobreEscuro },
+  totalValor: { fontSize: fonte.total, fontWeight: peso.forte, color: '#FFFFFF' },
+  totalAviso: { fontSize: fonte.detalhe, fontWeight: peso.medio, color: cores.destaque, textAlign: 'center' },
 });

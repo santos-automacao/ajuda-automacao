@@ -3,16 +3,17 @@
 // Referência: docs/prototipo/8-guia-instalacao.html
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { BotaoPequeno } from '@/componentes/Botoes';
 import { Ilustracao } from '@/componentes/Ilustracao';
 import { Carregando, Tela } from '@/componentes/Tela';
+import { Texto } from '@/componentes/Texto';
 import { marcaModelo, tipoPorId, type TipoAparelho } from '@/dados/catalogo';
 import { useApp, useMarcarTela } from '@/estado/projeto';
 import { voltarOu } from '@/logica/navegar';
 import { recomendar, type Linha } from '@/logica/recomendar';
-import { cores, raio, sombra } from '@/tema';
+import { cores, entrelinha, fonte, peso, raio, sombra } from '@/tema';
 
 /** "1. Faça isso. 2. Depois aquilo." → ["Faça isso.", "Depois aquilo."] */
 function separarPassos(texto: string): string[] {
@@ -67,21 +68,21 @@ export default function TelaInstalacao() {
               style={s.cabeca}>
               <Ilustracao nome={linhas[0].ilustracao} tamanho={52} />
               <View style={s.cabecaTextos}>
-                <Text style={s.nome} accessibilityRole="header">
+                <Texto style={s.nome} accessibilityRole="header">
                   {tipo.nome}
-                </Text>
-                <Text style={s.resumo}>
+                </Texto>
+                <Texto style={s.resumo}>
                   {prontos} de {passos.length} passos. {quantidade} un., {produtos.join(', ')}
-                </Text>
+                </Texto>
               </View>
-              <Text style={s.seta}>{estaAberto ? '−' : '+'}</Text>
+              <Texto style={s.seta}>{estaAberto ? '−' : '+'}</Texto>
             </Pressable>
 
             {estaAberto ? (
               <View style={s.corpo}>
                 <View style={s.cuidados}>
                   <Ilustracao nome={/neutro/i.test(tipo.cuidados) ? 'q_neutro' : 'q_quadro'} tamanho={30} />
-                  <Text style={s.cuidadosTexto}>{tipo.cuidados}</Text>
+                  <Texto style={s.cuidadosTexto}>{tipo.cuidados}</Texto>
                 </View>
                 {passos.map((passo, i) => {
                   const chave = `${tipo.id}-${i}`;
@@ -94,9 +95,9 @@ export default function TelaInstalacao() {
                       accessibilityState={{ checked: ok }}
                       style={[s.passo, ok && s.passoFeito]}>
                       <View style={[s.bola, ok && s.bolaFeita]}>
-                        <Text style={s.bolaTexto}>{ok ? '✓' : i + 1}</Text>
+                        <Texto style={s.bolaTexto}>{ok ? '✓' : i + 1}</Texto>
                       </View>
-                      <Text style={s.passoTexto}>{passo}</Text>
+                      <Texto style={s.passoTexto}>{passo}</Texto>
                     </Pressable>
                   );
                 })}
@@ -122,9 +123,9 @@ const s = StyleSheet.create({
   cartaoAberto: { borderColor: cores.primaria },
   cabeca: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   cabecaTextos: { flex: 1, gap: 3 },
-  nome: { fontSize: 16, fontWeight: '800', lineHeight: 20, color: cores.texto },
-  resumo: { fontSize: 13, fontWeight: '600', color: cores.textoSuave },
-  seta: { width: 24, fontSize: 24, fontWeight: '700', textAlign: 'center', color: cores.texto },
+  nome: { fontSize: fonte.tituloCartao, fontWeight: peso.forte, lineHeight: entrelinha.texto, color: cores.texto },
+  resumo: { fontSize: fonte.detalhe, fontWeight: peso.medio, color: cores.textoSuave },
+  seta: { width: 24, fontSize: fonte.pergunta, fontWeight: peso.forte, textAlign: 'center', color: cores.texto },
   corpo: { paddingHorizontal: 14, paddingBottom: 14, gap: 8 },
   cuidados: {
     flexDirection: 'row',
@@ -137,7 +138,7 @@ const s = StyleSheet.create({
     borderColor: cores.atencaoBorda,
     backgroundColor: cores.atencaoFundo,
   },
-  cuidadosTexto: { flex: 1, fontSize: 14, lineHeight: 20, color: cores.atencaoCorpo },
+  cuidadosTexto: { flex: 1, fontSize: fonte.texto, lineHeight: entrelinha.texto, color: cores.atencaoCorpo },
   passo: {
     minHeight: 54,
     flexDirection: 'row',
@@ -148,11 +149,11 @@ const s = StyleSheet.create({
     borderRadius: raio.campo,
     borderWidth: 1,
     borderColor: cores.borda,
-    backgroundColor: 'rgba(255, 255, 255, 0.75)',
+    backgroundColor: cores.cartao,
   },
   passoFeito: { borderColor: cores.sucessoBorda, backgroundColor: cores.sucessoFundoPasso },
   bola: { width: 30, height: 30, borderRadius: 15, backgroundColor: cores.primaria, alignItems: 'center', justifyContent: 'center' },
   bolaFeita: { backgroundColor: cores.sucesso },
-  bolaTexto: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
-  passoTexto: { flex: 1, fontSize: 15, lineHeight: 21, color: cores.texto },
+  bolaTexto: { fontSize: fonte.texto, fontWeight: peso.forte, color: '#FFFFFF' },
+  passoTexto: { flex: 1, fontSize: fonte.texto, lineHeight: entrelinha.texto, color: cores.texto },
 });

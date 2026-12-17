@@ -62,6 +62,8 @@ export const fonte = {
   /** Detalhes e rótulos de campo. */
   detalhe: 13,
   botao: 16,
+  /** Total grande do orçamento (Valores). */
+  total: 28,
   /** Nome embaixo do ícone da aba (a única letra de 12). */
   aba: 12,
 };
