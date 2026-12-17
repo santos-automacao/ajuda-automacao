@@ -1,12 +1,16 @@
 // Contador − / + e o bloco de contagem usado em Cômodos e Itens:
 //   [desenho] / Nome / [ − ] 2 [ + ]
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { Easing, Keyframe, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 
 import type { NomeIlustracao } from '@/dados/ilustracoes';
-import { cores, fonte, peso, raio, sombra, TOQUE_PEQUENO } from '@/tema';
+import { vibrar } from '@/logica/vibrar';
+import { cores, fonte, movimento, peso, raio, sombra, TOQUE_PEQUENO } from '@/tema';
 
 import { Ilustracao } from './Ilustracao';
 import { Texto } from './Texto';
+import { Tocavel } from './Tocavel';
 
 interface ContadorProps {
   valor: number;
@@ -18,24 +22,47 @@ interface ContadorProps {
   espalhado?: boolean;
 }
 
+/** O número novo entra 6 px acima (subiu) ou abaixo (desceu), com fade. */
+function entradaNumero(sentido: 1 | -1) {
+  return new Keyframe({
+    0: { opacity: 0, transform: [{ translateY: 6 * sentido }] },
+    100: { opacity: 1, transform: [{ translateY: 0 }], easing: Easing.bezier(...movimento.curvaSaida) },
+  })
+    .duration(movimento.rapido)
+    .reduceMotion(ReduceMotion.System);
+}
+
 export function Contador({ valor, onMudar, rotulo, minimo = 0, maximo = 50, espalhado }: ContadorProps) {
+  // Só anima quando o número muda, não ao abrir a tela.
+  const [anterior, setAnterior] = useState(valor);
+  const [sentido, setSentido] = useState<1 | -1 | 0>(0);
+  if (valor !== anterior) {
+    setAnterior(valor);
+    setSentido(valor > anterior ? 1 : -1);
+  }
+  const mudar = (novo: number) => {
+    vibrar('toque');
+    onMudar(novo);
+  };
   return (
     <View style={[s.contador, espalhado && s.contadorEspalhado]}>
       <BotaoRedondo
         simbolo="−"
         rotulo={`Diminuir ${rotulo}`}
         desabilitado={valor <= minimo}
-        onPress={() => onMudar(Math.max(minimo, valor - 1))}
+        onPress={() => mudar(Math.max(minimo, valor - 1))}
       />
-      <Texto style={s.valor} accessibilityLabel={`${rotulo}: ${valor}`} accessibilityLiveRegion="polite">
-        {valor}
-      </Texto>
+      <Animated.View key={valor} entering={sentido ? entradaNumero(sentido) : undefined}>
+        <Texto style={s.valor} accessibilityLabel={`${rotulo}: ${valor}`} accessibilityLiveRegion="polite">
+          {valor}
+        </Texto>
+      </Animated.View>
       <BotaoRedondo
         simbolo="+"
         principal
         rotulo={`Aumentar ${rotulo}`}
         desabilitado={valor >= maximo}
-        onPress={() => onMudar(Math.min(maximo, valor + 1))}
+        onPress={() => mudar(Math.min(maximo, valor + 1))}
       />
     </View>
   );
@@ -44,7 +71,7 @@ export function Contador({ valor, onMudar, rotulo, minimo = 0, maximo = 50, espa
 function BotaoRedondo(props: { simbolo: string; rotulo: string; desabilitado: boolean; principal?: boolean; onPress: () => void }) {
   const { simbolo, rotulo, desabilitado, principal, onPress } = props;
   return (
-    <Pressable
+    <Tocavel
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       accessibilityState={{ disabled: desabilitado }}
@@ -58,7 +85,7 @@ function BotaoRedondo(props: { simbolo: string; rotulo: string; desabilitado: bo
         desabilitado && s.redondoDesabilitado,
       ]}>
       <Texto style={[s.simbolo, principal && s.simboloPrincipal]}>{simbolo}</Texto>
-    </Pressable>
+    </Tocavel>
   );
 }
 
@@ -74,8 +101,9 @@ interface LinhaProps {
  * no pé do cartão. Fica em grade de 2 colunas no celular (ver GradeBlocos).
  */
 export function LinhaContador({ ilustracao, nome, valor, onMudar }: LinhaProps) {
+  const semMovimento = useReducedMotion();
   return (
-    <View style={[s.bloco, valor > 0 && s.blocoAtivo]}>
+    <Animated.View style={[s.bloco, valor > 0 && s.blocoAtivo, { transitionProperty: ['borderColor', 'backgroundColor'], transitionDuration: semMovimento ? 0 : movimento.rapido }]}>
       <View style={s.blocoTopo}>
         <Ilustracao nome={ilustracao} tamanho={48} />
         <View style={s.nomeCaixa}>
@@ -87,7 +115,7 @@ export function LinhaContador({ ilustracao, nome, valor, onMudar }: LinhaProps) 
       <View style={s.contadorEmbaixo}>
         <Contador valor={valor} onMudar={onMudar} rotulo={nome} espalhado />
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

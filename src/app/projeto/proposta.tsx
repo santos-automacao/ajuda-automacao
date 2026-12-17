@@ -17,6 +17,7 @@ import { formatarReais } from '@/logica/dinheiro';
 import { irPara, voltarOu } from '@/logica/navegar';
 import { salvarOrcamento } from '@/logica/nuvem';
 import { salvarPdf } from '@/logica/pdf';
+import { vibrar } from '@/logica/vibrar';
 import { calcularTotais, dataDeHoje, htmlProposta, linkWhatsapp, montarEnvio, textoWhatsapp } from '@/logica/proposta';
 import { recomendar } from '@/logica/recomendar';
 import { cores, entrelinha, fonte, peso, sombraBarra } from '@/tema';
@@ -69,6 +70,7 @@ export default function TelaProposta() {
       // A janela do PDF abre primeiro (o navegador bloqueia janela aberta depois de esperar a internet).
       const resultado = await salvarPdf(html);
       guardar(true);
+      if (resultado !== 'bloqueado') vibrar('sucesso');
       if (resultado === 'bloqueado') {
         setMensagem({ tipo: 'erro', texto: 'O navegador bloqueou a janela do PDF. Permita pop-ups para este site e toque de novo.' });
       } else if (Platform.OS === 'web') {

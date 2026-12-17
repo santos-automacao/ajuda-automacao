@@ -6,12 +6,14 @@
 //   passo  = ✕ + "Passo 2 de 6" + barra de progresso (passos 1 a 6)
 //   fechar = ✕ + título (Proposta, Guia de instalação)
 //   voltar = ‹ + título (Administração)
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { sairDoProjeto } from '@/logica/navegar';
+import { vibrar } from '@/logica/vibrar';
 import {
   ALTURA_ABA,
   cores,
@@ -19,6 +21,7 @@ import {
   espaco,
   fonte,
   LARGURA_MAXIMA,
+  movimento,
   peso,
   sombraRodape,
   TOQUE_MINIMO,
@@ -27,6 +30,7 @@ import {
 
 import { Icone } from './Icone';
 import { Texto } from './Texto';
+import { CURVA_SAIDA, Tocavel } from './Tocavel';
 
 export const PASSOS = ['Imóvel', 'Cômodos', 'Itens', 'Instalação', 'Lista', 'Valores'];
 
@@ -127,24 +131,27 @@ export function Tela({
             {desligado && motivo ? <Texto style={s.motivo}>{motivo}</Texto> : null}
             <View style={s.botoes}>
               {voltar ? (
-                <Pressable
+                <Tocavel
                   accessibilityRole="button"
                   onPress={voltar}
                   style={({ pressed }) => [s.voltar, pressed && s.voltarPressionado]}>
                   <Texto style={s.voltarTexto}>Voltar</Texto>
-                </Pressable>
+                </Tocavel>
               ) : (
                 <View />
               )}
               {continuar ? (
-                <Pressable
+                <Tocavel
                   accessibilityRole="button"
                   accessibilityState={{ disabled: desligado }}
                   disabled={desligado}
-                  onPress={continuar}
+                  onPress={() => {
+                    vibrar('avanco');
+                    continuar();
+                  }}
                   style={({ pressed }) => [s.continuar, pressed && s.continuarPressionado, desligado && s.continuarDesligado]}>
                   <Texto style={s.continuarTexto}>{textoContinuar ?? 'Continuar'}</Texto>
-                </Pressable>
+                </Tocavel>
               ) : null}
             </View>
           </View>
@@ -213,20 +220,37 @@ function Raio() {
   );
 }
 
+// Último passo mostrado: a barrinha só enche quando o eletricista avança (não ao voltar).
+let ultimoPasso = 0;
+
 function Progresso({ passo }: { passo: number }) {
   const { width } = useWindowDimensions();
   const mostrarNomes = width >= 700;
+  const [vindoDe] = useState(() => ultimoPasso);
+  const semMovimento = useReducedMotion();
+  useEffect(() => {
+    ultimoPasso = passo;
+  }, [passo]);
+  const encher = passo > vindoDe && !semMovimento;
   return (
     <View style={s.segmentos} aria-hidden>
       {PASSOS.map((nome, i) => (
         <View key={nome} style={s.segmento}>
-          <View style={[s.barrinha, i < passo && s.barrinhaFeita]} />
+          {encher && i === passo - 1 ? (
+            <View style={s.barrinha}>
+              <Animated.View style={[s.enchendo, { animationName: ENCHER, animationDuration: movimento.progresso, animationTimingFunction: CURVA_SAIDA }]} />
+            </View>
+          ) : (
+            <View style={[s.barrinha, i < passo && s.barrinhaFeita]} />
+          )}
           {mostrarNomes ? <Texto style={[s.nomePasso, i === passo - 1 && s.nomePassoAtual]}>{nome}</Texto> : null}
         </View>
       ))}
     </View>
   );
 }
+
+const ENCHER = { from: { transform: [{ scaleX: 0 }] }, to: { transform: [{ scaleX: 1 }] } };
 
 export function Carregando() {
   return (
@@ -261,6 +285,7 @@ const s = StyleSheet.create({
   segmento: { flex: 1, gap: 4 },
   barrinha: { height: 4, borderRadius: 2, backgroundColor: cores.trilho },
   barrinhaFeita: { backgroundColor: cores.primaria },
+  enchendo: { flex: 1, borderRadius: 2, backgroundColor: cores.primaria, transformOrigin: 'left' },
   nomePasso: { fontSize: fonte.detalhe, color: cores.textoSuave, textAlign: 'center' },
   nomePassoAtual: { color: cores.primaria, fontWeight: peso.medio },
   rolavel: { backgroundColor: cores.fundo },

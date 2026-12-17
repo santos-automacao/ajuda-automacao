@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { cores, fonte, peso, raio, sombra, TOQUE_MINIMO, TOQUE_PEQUENO } from '@/tema';
 
 import { Texto } from './Texto';
+import { Tocavel } from './Tocavel';
 
 /** link = só o texto azul, para ações de menos peso (ex.: "Esqueci a senha"). */
 type Variante = 'primario' | 'secundario' | 'whatsapp' | 'link';
@@ -48,7 +49,7 @@ interface BotaoProps {
 /** Botão grande. Principal: azul, pílula, 60 px de altura. Secundário: branco com contorno. */
 export function Botao({ texto, onPress, variante = 'primario', desabilitado, detalhe, estilo, estiloTexto, rotulo, aEsquerda }: BotaoProps) {
   return (
-    <Pressable
+    <Tocavel
       accessibilityRole="button"
       accessibilityLabel={rotulo ?? (detalhe ? `${texto}. ${detalhe}` : texto)}
       accessibilityState={{ disabled: !!desabilitado }}
@@ -78,14 +79,14 @@ export function Botao({ texto, onPress, variante = 'primario', desabilitado, det
           {detalhe}
         </Texto>
       ) : null}
-    </Pressable>
+    </Tocavel>
   );
 }
 
 /** Botão pequeno de contorno fino ("Trocar", "Ver manual"). */
 export function BotaoPequeno({ texto, onPress, desabilitado, rotulo }: { texto: string; onPress: () => void; desabilitado?: boolean; rotulo?: string }) {
   return (
-    <Pressable
+    <Tocavel
       accessibilityRole="button"
       accessibilityLabel={rotulo ?? texto}
       accessibilityState={{ disabled: !!desabilitado }}
@@ -93,7 +94,7 @@ export function BotaoPequeno({ texto, onPress, desabilitado, rotulo }: { texto: 
       onPress={onPress}
       style={({ pressed }) => [s.pequeno, pressed && s.pequenoPressionado]}>
       <Texto style={[s.pequenoTexto, desabilitado && s.pequenoTextoDesligado]}>{texto}</Texto>
-    </Pressable>
+    </Tocavel>
   );
 }
 
@@ -108,7 +109,7 @@ interface OpcaoProps {
 /** Opção grande de escolha única (respostas do passo 4). */
 export function BotaoOpcao({ texto, detalhe, selecionado, onPress, desabilitado }: OpcaoProps) {
   return (
-    <Pressable
+    <Tocavel
       accessibilityRole="radio"
       accessibilityLabel={detalhe ? `${texto}. ${detalhe}` : texto}
       accessibilityState={{ checked: selecionado, disabled: !!desabilitado }}
@@ -125,7 +126,7 @@ export function BotaoOpcao({ texto, detalhe, selecionado, onPress, desabilitado 
         <Texto style={s.opcaoTexto}>{texto}</Texto>
         {detalhe ? <Texto style={s.opcaoDetalhe}>{detalhe}</Texto> : null}
       </View>
-    </Pressable>
+    </Tocavel>
   );
 }
 

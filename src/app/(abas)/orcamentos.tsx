@@ -1,18 +1,20 @@
 // "Meus orçamentos": lista com número, cliente, data e valor. Tocou, abre o PDF
 // (a cópia exata da proposta que foi gerada). Decisão do dono, 29/11/2026.
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 import { Aviso, Selo } from '@/componentes/Blocos';
 import { Botao } from '@/componentes/Botoes';
 import { Icone } from '@/componentes/Icone';
 import { Carregando, Tela } from '@/componentes/Tela';
 import { Texto } from '@/componentes/Texto';
+import { Tocavel } from '@/componentes/Tocavel';
 import { useSessao } from '@/estado/sessao';
 import { formatarReais } from '@/logica/dinheiro';
 import { listarOrcamentos, pdfDoOrcamento, type ResumoOrcamento } from '@/logica/nuvem';
 import { abrirPdf } from '@/logica/pdf';
-import { cores, espaco, fonte, peso, raio, sombra, TOQUE_MINIMO } from '@/tema';
+import { cores, espaco, fonte, movimento, peso, raio, sombra, TOQUE_MINIMO } from '@/tema';
 
 function dataCurta(iso: string): string {
   const d = new Date(iso);
@@ -81,35 +83,44 @@ export default function MeusOrcamentos() {
       ) : null}
 
       <View style={s.lista} accessibilityRole="list">
-        {lista.map((o) => (
-          <Pressable
-            key={o.id}
-            accessibilityRole="button"
-            accessibilityLabel={`Orçamento ${o.numero ? `número ${o.numero}` : 'sem número'}, ${o.clienteNome || 'sem nome do cliente'}, ${dataCurta(o.data)}, ${formatarReais(o.total)}. Abrir PDF.`}
-            onPress={() => abrir(o)}
-            disabled={!!abrindo}
-            style={({ pressed }) => [s.cartao, pressed && s.cartaoPressionado]}>
-            <View style={s.linha}>
-              <Texto style={s.cliente} numberOfLines={1}>
-                {o.clienteNome || 'Cliente sem nome'}
-              </Texto>
-              <Texto style={s.data}>{dataCurta(o.data)}</Texto>
-            </View>
-            <View style={s.linha}>
-              <Texto style={s.numero}>{o.numero ? `Nº ${o.numero}` : 'Nº a definir'}</Texto>
-              <Texto style={s.valor}>{formatarReais(o.total)}</Texto>
-            </View>
-            {o.pendente ? <Selo texto="Aguardando internet para guardar na conta" /> : null}
-            <View style={s.rodape}>
-              <Icone nome="orcamentos" tamanho={18} cor={cores.primaria} />
-              <Texto style={s.abrir}>{abrindo === o.id ? 'Abrindo...' : 'Abrir PDF'}</Texto>
-              <Icone nome="seta" tamanho={18} cor={cores.primaria} />
-            </View>
-          </Pressable>
+        {lista.map((o, i) => (
+          // Os cartões entram um depois do outro (só os 6 primeiros, para não demorar).
+          <Animated.View key={o.id} entering={i < 6 ? entradaCartao(i) : undefined}>
+            <Tocavel
+              accessibilityRole="button"
+              accessibilityLabel={`Orçamento ${o.numero ? `número ${o.numero}` : 'sem número'}, ${o.clienteNome || 'sem nome do cliente'}, ${dataCurta(o.data)}, ${formatarReais(o.total)}. Abrir PDF.`}
+              onPress={() => abrir(o)}
+              disabled={!!abrindo}
+              style={({ pressed }) => [s.cartao, pressed && s.cartaoPressionado]}>
+              <View style={s.linha}>
+                <Texto style={s.cliente} numberOfLines={1}>
+                  {o.clienteNome || 'Cliente sem nome'}
+                </Texto>
+                <Texto style={s.data}>{dataCurta(o.data)}</Texto>
+              </View>
+              <View style={s.linha}>
+                <Texto style={s.numero}>{o.numero ? `Nº ${o.numero}` : 'Nº a definir'}</Texto>
+                <Texto style={s.valor}>{formatarReais(o.total)}</Texto>
+              </View>
+              {o.pendente ? <Selo texto="Aguardando internet para guardar na conta" /> : null}
+              <View style={s.rodape}>
+                <Icone nome="orcamentos" tamanho={18} cor={cores.primaria} />
+                <Texto style={s.abrir}>{abrindo === o.id ? 'Abrindo...' : 'Abrir PDF'}</Texto>
+                <Icone nome="seta" tamanho={18} cor={cores.primaria} />
+              </View>
+            </Tocavel>
+          </Animated.View>
         ))}
       </View>
     </Tela>
   );
+}
+
+function entradaCartao(i: number) {
+  return FadeInDown.withInitialValues({ transform: [{ translateY: -6 }] })
+    .duration(movimento.aviso)
+    .delay(i * movimento.sequencia)
+    .reduceMotion(ReduceMotion.System);
 }
 
 const s = StyleSheet.create({
