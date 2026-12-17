@@ -6,7 +6,8 @@
 //   passo  = ✕ + "Passo 2 de 6" + barra de progresso (passos 1 a 6)
 //   fechar = ✕ + título (Proposta, Guia de instalação)
 //   voltar = ‹ + título (Administração)
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
@@ -228,9 +229,12 @@ function Progresso({ passo }: { passo: number }) {
   const mostrarNomes = width >= 700;
   const [vindoDe] = useState(() => ultimoPasso);
   const semMovimento = useReducedMotion();
-  useEffect(() => {
-    ultimoPasso = passo;
-  }, [passo]);
+  // No foco (e não só ao montar): ao voltar para uma tela já aberta, o último passo também muda.
+  useFocusEffect(
+    useCallback(() => {
+      ultimoPasso = passo;
+    }, [passo]),
+  );
   const encher = passo > vindoDe && !semMovimento;
   return (
     <View style={s.segmentos} aria-hidden>

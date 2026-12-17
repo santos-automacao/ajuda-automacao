@@ -44,11 +44,12 @@ export function Contador({ valor, onMudar, rotulo, minimo = 0, maximo = 50, espa
         onPress={() => mudar(Math.max(minimo, valor - 1))}
       />
       {/* O número novo entra 6 px abaixo (subiu) ou acima (desceu), com fade. */}
-      <Animated.View key={valor} style={sentido && !semMovimento ? entradaSuave(6 * sentido, movimento.rapido) : undefined}>
-        <Texto style={s.valor} accessibilityLabel={`${rotulo}: ${valor}`} accessibilityLiveRegion="polite">
-          {valor}
-        </Texto>
-      </Animated.View>
+      {/* A região que o leitor de tela anuncia fica fixa; só o número de dentro é recriado. */}
+      <View accessible accessibilityLabel={`${rotulo}: ${valor}`} accessibilityLiveRegion="polite">
+        <Animated.View key={valor} style={sentido && !semMovimento ? entradaSuave(6 * sentido, movimento.rapido) : undefined}>
+          <Texto style={s.valor}>{valor}</Texto>
+        </Animated.View>
+      </View>
       <BotaoRedondo
         simbolo="+"
         principal

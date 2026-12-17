@@ -1,6 +1,6 @@
 // Proposta pronta: salvar PDF, enviar no WhatsApp, prévia e guia de instalação.
 // Referência: docs/prototipo/7-proposta.html
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Linking, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -14,7 +14,7 @@ import { marcaModelo } from '@/dados/catalogo';
 import { useApp, useMarcarTela } from '@/estado/projeto';
 import { useSessao } from '@/estado/sessao';
 import { formatarReais } from '@/logica/dinheiro';
-import { irPara, voltarOu } from '@/logica/navegar';
+import { irPara, sairDoProjeto, voltarOu } from '@/logica/navegar';
 import { salvarOrcamento } from '@/logica/nuvem';
 import { salvarPdf } from '@/logica/pdf';
 import { vibrar } from '@/logica/vibrar';
@@ -97,7 +97,7 @@ export default function TelaProposta() {
       cabecalho="fechar"
       tituloCabecalho="Proposta"
       voltar={() => voltarOu('/projeto/valores')}
-      continuar={() => router.replace('/')}
+      continuar={sairDoProjeto}
       textoContinuar="Início">
       <Cartao estilo={s.pronta}>
         <View style={s.okBola}>
