@@ -151,7 +151,7 @@ export function Tela({
                     continuar();
                   }}
                   style={({ pressed }) => [s.continuar, pressed && s.continuarPressionado, desligado && s.continuarDesligado]}>
-                  <Texto style={s.continuarTexto}>{textoContinuar ?? 'Continuar'}</Texto>
+                  <Texto style={[s.continuarTexto, desligado && s.continuarTextoDesligado]}>{textoContinuar ?? 'Continuar'}</Texto>
                 </Tocavel>
               ) : null}
             </View>
@@ -322,6 +322,7 @@ const s = StyleSheet.create({
     backgroundColor: cores.primaria,
   },
   continuarPressionado: { backgroundColor: cores.primariaPressionada },
-  continuarDesligado: { backgroundColor: cores.desabilitado },
+  continuarDesligado: { backgroundColor: cores.desabilitadoFundo },
   continuarTexto: { fontSize: fonte.botao, fontWeight: peso.forte, color: '#FFFFFF' },
+  continuarTextoDesligado: { color: cores.desabilitadoTexto },
 });

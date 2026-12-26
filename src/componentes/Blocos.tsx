@@ -170,7 +170,7 @@ export function CampoTexto({ rotulo, valor, onMudar, tipo = 'nome', placeholder,
           value={tipo === 'telefone' ? formatarTelefone(valor) : valor}
           onChangeText={tipo === 'telefone' ? (texto) => onMudar(telefoneAoDigitar(formatarTelefone(valor), texto)) : onMudar}
           placeholder={placeholder}
-          placeholderTextColor={cores.desabilitado}
+          placeholderTextColor={cores.exemploCampo}
           keyboardType={TECLADO[tipo]}
           autoCapitalize={tipo === 'nome' ? 'words' : 'none'}
           autoCorrect={tipo === 'nome'}
@@ -212,7 +212,7 @@ export function CampoValor({ valor, onMudar, rotulo }: { valor: number | null; o
           onMudar(lerReais(t));
         }}
         placeholder="0,00"
-        placeholderTextColor={cores.desabilitado}
+        placeholderTextColor={cores.exemploCampo}
         keyboardType="decimal-pad"
         accessibilityLabel={rotulo}
         onFocus={() => setFoco(true)}

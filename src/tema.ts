@@ -25,7 +25,11 @@ export const cores = {
   primariaClara: '#E8F0FC',
   /** Raio da marca e destaques pequenos. */
   destaque: '#F2B700',
-  desabilitado: '#B8BEC9',
+  /** Botão desligado: fundo claro e letra escura (contraste 5,7:1; dá para ler no sol). */
+  desabilitadoFundo: '#E4E9EF',
+  desabilitadoTexto: '#4F5B6B',
+  /** Exemplo dentro do campo ("Ex.: Maria Silva"): contraste 4,7:1 no branco. */
+  exemploCampo: '#687485',
   /** Ação que tira algo ("Sair da conta"). */
   perigo: '#B42318',
   /** Texto claro sobre o azul (detalhe do botão principal, total). */

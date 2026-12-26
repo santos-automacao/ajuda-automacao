@@ -143,3 +143,7 @@ Feito na branch `visual-novo` (11 a 17/12/2026). Detalhes em `docs/superpowers/s
 - **Vibração curta no celular (Claude):** no − e no +, no Continuar e quando o PDF fica pronto (`expo-haptics`). No site não vibra.
 - **Fotos das telas (Claude):** `npm run fotos` entra com a conta de teste (`.env.local`, fora do git) e tira fotos em 390 e 1366 px na pasta `fotos/` (também fora do git). Usa `playwright-core` com o Edge.
 - O protótipo em `docs/prototipo/` ficou como registro do visual antigo.
+
+## 26/12/2026 — Botão desligado e exemplo dos campos mais legíveis
+
+- **Contraste (dono aprovou):** o botão desligado passou de letra branca em cinza (1,9:1) para letra escura em fundo claro (5,7:1), e o exemplo dentro dos campos ficou mais escuro (4,7:1). Motivo: eletricistas mais velhos e celular no sol. As cores vieram da branch antiga `layout-celular`, que não será juntada.
