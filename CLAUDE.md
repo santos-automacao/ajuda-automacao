@@ -26,6 +26,23 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
 4. Antes de dizer que terminou: `npm run testes`, `npm run tipos`, `npm run lint`, `npm run exportar-web` e testar o fluxo no navegador em tamanho de celular (390 px) e de notebook (1366 px).
 5. Commits em português. `git push` na `main` publica o site na **Vercel** (endereço principal para os testadores) e no GitHub Pages (reserva).
 
+## Como programar (o mínimo que resolve)
+
+O melhor código é o que não precisou ser escrito. Antes de escrever, pare na primeira opção que resolver:
+
+1. Isso precisa mesmo existir? Se não, diga e não faça.
+2. O projeto já tem algo que faz isso (`src/`, `src/tema.ts`, `src/logica/`)? Reutilize.
+3. O TypeScript, o React Native, o Expo ou o Supabase já faz? Use o que vem pronto.
+4. Uma biblioteca já instalada faz? Use-a.
+5. Só então escreva código novo, o mais curto que continue legível.
+
+- Leia o código envolvido e quem o chama antes de alterar. Corrija a causa do bug, não só o sintoma.
+- Altere o menor número de arquivos e linhas possível. Não refatore, renomeie ou reformate o que não foi pedido.
+- Não crie camada, configuração ou parâmetro "para o futuro". Não adicione dependência nova sem perguntar.
+- Em ajuste pequeno, vá direto, sem brainstorming nem plano formal. Decisão de produto continua sendo conversada antes.
+- Nunca corte: validação de entrada, segurança, tratamento de erro que evita perda de dados, regras elétricas, regras de tela, os testes do item 4 de "Como trabalhamos" ou algo pedido explicitamente.
+- No final, diga em poucas linhas o que mudou e o que ficou de fora.
+
 ## Regras de tela (não quebrar)
 
 - Uma pergunta por tela. Botões grandes (mínimo 60 px), sempre com desenho e texto.
@@ -54,8 +71,8 @@ A ideia veio do app "Meu Ajudante" (orçamento de elétrica), mas aqui o foco é
   2. O dono testar a tela Administração (cadastrar eletricista de teste → entrar como ele). Depois o Claude confere no banco e apaga o eletricista de teste.
   3. Conferir no painel: "Allow new users to sign up" desligado e "Confirm email" desligado.
   4. Site URL / Redirect URLs com o endereço da Vercel (anotar o endereço aqui).
-- **11 a 17/12/2026: visual novo** na branch `visual-novo` (letra menor Source Sans 3, fundo cinza, barra de abas, Minha conta, movimento e vibração). Decisões em `docs/decisoes.md`. Falta o dono testar no celular com Expo Go (fonte, vibração, barra acima da faixa de gestos, letra do sistema no máximo) e juntar o PR. A conta de teste ficou com alguns orçamentos "Teste Visual".
-- Para continuar em outro computador: `git fetch origin` → `git checkout login-e-orcamentos` → `git pull` → `npm install`.
+- **11 a 17/12/2026: visual novo** (PR #7, já juntado na `main`) (letra menor Source Sans 3, fundo cinza, barra de abas, Minha conta, movimento e vibração). Decisões em `docs/decisoes.md`. Falta o dono testar no celular com Expo Go (fonte, vibração, barra acima da faixa de gestos, letra do sistema no máximo). A conta de teste ficou com alguns orçamentos "Teste Visual".
+- Para continuar em outro computador: `git fetch origin` → `git checkout main` → `git pull` → `npm install`.
 
 ## Estado atual (18/11/2026)
 
