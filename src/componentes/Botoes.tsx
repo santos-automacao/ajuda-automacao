@@ -69,13 +69,13 @@ export function Botao({ texto, onPress, variante = 'primario', desabilitado, det
           s.texto,
           variante !== 'primario' && variante !== 'whatsapp' && s.textoMedio,
           aEsquerda && s.textoEsquerda,
-          { color: desabilitado ? '#FFFFFF' : COR_TEXTO[variante] },
+          { color: desabilitado ? cores.desabilitadoTexto : COR_TEXTO[variante] },
           estiloTexto,
         ]}>
         {texto}
       </Texto>
       {detalhe ? (
-        <Texto style={[s.detalhe, aEsquerda && s.textoEsquerda, { color: desabilitado ? '#FFFFFF' : COR_DETALHE[variante] }]}>
+        <Texto style={[s.detalhe, aEsquerda && s.textoEsquerda, { color: desabilitado ? cores.desabilitadoTexto : COR_DETALHE[variante] }]}>
           {detalhe}
         </Texto>
       ) : null}
@@ -142,7 +142,7 @@ const s = StyleSheet.create({
   secundario: { borderRadius: raio.cartao, borderWidth: 1, borderColor: cores.borda, ...sombra },
   link: { minHeight: TOQUE_PEQUENO, paddingVertical: 6 },
   aEsquerda: { alignItems: 'flex-start' },
-  desabilitado: { backgroundColor: cores.desabilitado, borderColor: cores.desabilitado },
+  desabilitado: { backgroundColor: cores.desabilitadoFundo, borderColor: cores.desabilitadoFundo },
   texto: { fontSize: fonte.botao, fontWeight: peso.forte, textAlign: 'center' },
   textoMedio: { fontWeight: peso.medio },
   textoEsquerda: { textAlign: 'left' },
